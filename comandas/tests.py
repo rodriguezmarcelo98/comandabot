@@ -1417,6 +1417,18 @@ class ColaTests(BaseTest):
         self.assertIn("se cayó la base", entrada.error)
         self.assertFalse(TurnoConversacion.objects.exclude(ocupado_hasta=None).exists())  # el turno se soltó
 
+    @override_settings(SIMULACION_HABILITADA=False)
+    def test_simular_apagado_responde_404_y_el_panel_oculta_la_pestana(self):
+        user = User.objects.create_user("dueno", password="x")
+        user.locales.add(self.local)
+        api = APIClient()
+        api.force_authenticate(user)
+        r = api.post(f"/api/locales/{self.local.id}/simular/", {"telefono": "56900000001", "texto": "hola"})
+        self.assertEqual(r.status_code, 404)
+        self.assertFalse(EntradaCola.objects.exists())
+        self.assertIs(api.get("/api/me/").json()["meta"]["simulacion"], False)
+
+    @override_settings(SIMULACION_HABILITADA=True)
     @patch("comandas.services.GeminiOrderParser.interpretar")
     def test_simular_pasa_por_la_cola(self, interpretar):
         interpretar.return_value = respuesta_ia(
@@ -2498,9 +2510,9 @@ class ConectarWhatsAppTests(BaseTest):
         self.assertEqual(r.status_code, 403)
 
     def test_me_entrega_ids_de_meta(self):
-        with override_settings(WHATSAPP_ES_CONFIG_ID="1758"):
+        with override_settings(WHATSAPP_ES_CONFIG_ID="1758", SIMULACION_HABILITADA=False):
             meta = self.api.get("/api/me/").json()["meta"]
-        self.assertEqual(meta, {"app_id": "999", "config_id": "1758"})
+        self.assertEqual(meta, {"app_id": "999", "config_id": "1758", "simulacion": False})
 
 
 @override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)

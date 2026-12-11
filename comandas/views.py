@@ -135,7 +135,11 @@ class MeView(APIView):
                 "soporte_telefono": settings.SOPORTE_TELEFONO,
                 "es_admin": user.is_superuser,  # ve la sección Administración del panel
                 # Para el botón "Conectar WhatsApp" (registro insertado de Meta); no son secretos
-                "meta": {"app_id": settings.WHATSAPP_APP_ID, "config_id": settings.WHATSAPP_ES_CONFIG_ID},
+                "meta": {
+                    "app_id": settings.WHATSAPP_APP_ID,
+                    "config_id": settings.WHATSAPP_ES_CONFIG_ID,
+                    "simulacion": settings.SIMULACION_HABILITADA,  # PROBAR-BOT (temporal): muestra la pestaña
+                },
             }
         )
 
@@ -279,6 +283,9 @@ class LocalViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.Upda
         Prueba el bot sin WhatsApp: procesa un mensaje y devuelve la respuesta (no envía nada).
         Acepta multipart con `archivo` (audio, imagen o PDF) para simular notas de voz y comprobantes.
         """
+        if not settings.SIMULACION_HABILITADA:
+            # En producción no debe existir: crearía clientes, pedidos y consumo de IA de mentira
+            return Response({"detail": "No encontrado."}, status=status.HTTP_404_NOT_FOUND)
         local = self.get_object()
         datos = SimularMensajeSerializer(data=request.data)
         datos.is_valid(raise_exception=True)

@@ -67,6 +67,11 @@ function Panel({ onSalir }) {
 
   const [chatClienteId, setChatClienteId] = useState(null)
 
+  // PROBAR-BOT (temporal): si la pestaña quedó guardada de antes y el servidor ya no la habilita, volver a Pedidos activos
+  useEffect(() => {
+    if (usuario && vista === 'probar' && !usuario.meta?.simulacion) setVista('activos')
+  }, [usuario, vista])
+
   const campana = useCampana()
   // Sonido distinto para cada aviso: campana = pedido nuevo, alerta = un cliente necesita a una persona
   const activos = usePedidosActivos(localId, { onNuevos: () => campana.sonar('pedido') })
@@ -276,7 +281,7 @@ function Panel({ onSalir }) {
                 onLocalActualizado={cargarUsuario}
               />
             </ConfigProtegida>
-          ) : vista === 'probar' ? ( // PROBAR-BOT (temporal)
+          ) : vista === 'probar' && usuario?.meta?.simulacion ? ( // PROBAR-BOT (temporal)
             <ProbarBot key={localId} localId={localId} />
           ) : vista === 'chats' ? (
             <Chats localId={localId} clienteId={chatClienteId} onSeleccionar={setChatClienteId} onCambio={alCambiarChat} />

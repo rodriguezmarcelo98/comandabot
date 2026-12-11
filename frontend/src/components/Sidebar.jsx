@@ -102,7 +102,9 @@ export default function Sidebar({
       )}
 
       <nav className="grid grid-cols-3 gap-2 lg:grid-cols-1">
-        {(usuario?.es_admin ? [...VISTAS, VISTA_ADMIN] : VISTAS).map((v) => (
+        {(usuario?.es_admin ? [...VISTAS, VISTA_ADMIN] : VISTAS)
+          .filter((v) => v.id !== 'probar' || usuario?.meta?.simulacion) // PROBAR-BOT (temporal): solo si el servidor lo habilita
+          .map((v) => (
           <button
             key={v.id}
             onClick={() => onCambiarVista(v.id)}

@@ -41,6 +41,10 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# Probar el bot sin WhatsApp (endpoint /api/locales/<id>/simular/ y pestaña "Probar bot" del panel).
+# Solo en desarrollo: en producción (DJANGO_DEBUG=false) queda apagado salvo que se active a propósito.
+SIMULACION_HABILITADA = env_bool("SIMULACION_HABILITADA", DEBUG)
+
 # True en el dominio del panel: "/" redirige a "/panel/" (ver config/urls.py)
 PANEL_EN_RAIZ = env_bool("PANEL_EN_RAIZ", False)
 
