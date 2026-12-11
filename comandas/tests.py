@@ -465,7 +465,7 @@ class AdjuntosTests(BaseTest):
 
 
 @override_settings(
-    WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False, MEDIA_ROOT=MEDIA_TEST
+    WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False, MEDIA_ROOT=MEDIA_TEST
 )
 class WebhookMediaTests(BaseTest):
     def post(self, mensaje):
@@ -1336,7 +1336,7 @@ class TicketImpresoTests(TestCase):
         self.assertEqual(api.patch(f"/api/locales/{self.local.id}/", {"ancho_papel": 70}, format="json").status_code, 400)
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class ColaTests(BaseTest):
     """Cola de mensajes: orden por conversación, reintentos de Meta, reinicios y fallas."""
 
@@ -1546,7 +1546,7 @@ class ReintentosGeminiTests(TestCase):
         self.assertEqual(self.llamadas, ["principal"])
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class EcosTests(BaseTest):
     """Coexistencia: lo que el dueño escribe desde la app de su teléfono llega como echo (smb_message_echoes)."""
 
@@ -1676,7 +1676,7 @@ class UsoDelMesTests(BaseTest):
         self.assertEqual(api.get(f"/api/locales/{self.otro.id}/uso/").status_code, 404)
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=True, WHATSAPP_ACCESS_TOKEN="tok", WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=True, WHATSAPP_ACCESS_TOKEN="tok", WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class ClienteSinNumeroTests(BaseTest):
     """Nombres de usuario de WhatsApp: Meta puede omitir el número y mandar solo el user_id (BSUID)."""
 
@@ -1788,7 +1788,7 @@ class ClienteSinNumeroTests(BaseTest):
         self.assertEqual(Mensaje.objects.get(wamid="wamid.E9").cliente.whatsapp_user_id, self.BSUID)
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=True, WHATSAPP_ACCESS_TOKEN="tok", WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=True, WHATSAPP_ACCESS_TOKEN="tok", WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class EntregaFallidaTests(BaseTest):
     """Meta acepta el envío y después avisa (estado `failed`) que no lo entregó: debe verse en el chat."""
 
@@ -1859,7 +1859,7 @@ class ParserConUso(FakeParser):
     ultimo_uso = {"modelo": "gemini-3.5-flash-lite", "tokens_entrada": 2800, "tokens_salida": 150}
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class ConsumoYPlanTests(BaseTest):
     """El plan cuenta lo que atendió el bot; cada consulta a Gemini queda registrada con sus tokens."""
 
@@ -2054,7 +2054,7 @@ class PeriodosAdministracionTests(BaseTest):
         self.assertLessEqual(fila["dias_para_renovar"], 7)
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class AgruparMensajesTests(BaseTest):
     """Mensajes seguidos del mismo cliente se responden juntos: una consulta a la IA, una respuesta."""
 
@@ -2515,7 +2515,7 @@ class ConectarWhatsAppTests(BaseTest):
         self.assertEqual(meta, {"app_id": "999", "config_id": "1758", "simulacion": False})
 
 
-@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
+@override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True, WHATSAPP_SEND_REPLIES=False, WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=False)
 class AvisosDeCuentaTests(BaseTest):
     def post(self, field, value, entry_id="77700022"):
         payload = {"object": "whatsapp_business_account", "entry": [{"id": entry_id, "changes": [{"field": field, "value": value}]}]}
@@ -2840,3 +2840,65 @@ class ExportarSitioTests(TestCase):
         self.assertEqual(out.count('href="https://panel.comandabot.cl/"'), 2)
         self.assertIn('href="/privacidad/"', out)
         self.assertNotIn('href="/panel/"', out)
+
+
+class SeguridadTests(TestCase):
+    """Tope de intentos de login, webhook sin firma, cierre de sesión que revoca el token."""
+
+    def setUp(self):
+        from django.core.cache import cache
+
+        cache.clear()
+        self.addCleanup(cache.clear)
+        User.objects.create_user("dueno", password="clave-correcta-1")
+        User.objects.create_user("otro", password="clave-correcta-2")
+
+    def test_login_del_panel_se_bloquea_tras_5_intentos_por_usuario(self):
+        for _ in range(5):
+            r = self.client.post("/api/auth/token/", {"username": "dueno", "password": "mala"})
+            self.assertEqual(r.status_code, 400)
+        r = self.client.post("/api/auth/token/", {"username": "dueno", "password": "clave-correcta-1"})
+        self.assertEqual(r.status_code, 429)  # ni la clave correcta pasa mientras dure el bloqueo
+        self.assertEqual(r["Retry-After"], "60")
+        self.assertIn("Demasiados intentos", r.json()["detail"])
+        # otro usuario no se ve afectado
+        r = self.client.post("/api/auth/token/", {"username": "otro", "password": "clave-correcta-2"})
+        self.assertEqual(r.status_code, 200)
+
+    def test_el_limite_tambien_aplica_con_json_y_con_mayusculas(self):
+        for _ in range(5):
+            self.client.post("/api/auth/token/", {"username": "dueno", "password": "mala"}, content_type="application/json")
+        r = self.client.post("/api/auth/token/", {"username": "DUENO", "password": "x"}, content_type="application/json")
+        self.assertEqual(r.status_code, 429)
+
+    def test_login_del_admin_tambien_tiene_tope(self):
+        for _ in range(5):
+            self.client.post("/admin/login/", {"username": "dueno", "password": "mala"})
+        r = self.client.post("/admin/login/", {"username": "dueno", "password": "mala"})
+        self.assertEqual(r.status_code, 429)
+        self.assertIn("Demasiados intentos", r.content.decode())
+
+    def test_un_login_normal_no_se_ve_afectado(self):
+        r = self.client.post("/api/auth/token/", {"username": "dueno", "password": "clave-correcta-1"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("token", r.json())
+
+    @override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=False)
+    def test_webhook_sin_secreto_en_produccion_rechaza_todo(self):
+        r = self.client.post("/webhooks/whatsapp/", {"entry": []}, content_type="application/json")
+        self.assertEqual(r.status_code, 403)
+
+    @override_settings(WHATSAPP_APP_SECRET="", WHATSAPP_PERMITIR_SIN_FIRMA=True)
+    def test_webhook_sin_secreto_en_desarrollo_acepta(self):
+        r = self.client.post("/webhooks/whatsapp/", {"entry": []}, content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+
+    def test_cerrar_sesion_revoca_el_token_en_el_servidor(self):
+        token = self.client.post("/api/auth/token/", {"username": "dueno", "password": "clave-correcta-1"}).json()["token"]
+        cab = {"HTTP_AUTHORIZATION": f"Token {token}"}
+        self.assertEqual(self.client.get("/api/me/", **cab).status_code, 200)
+        self.assertEqual(self.client.post("/api/auth/logout/", **cab).status_code, 204)
+        self.assertEqual(self.client.get("/api/me/", **cab).status_code, 401)  # el token ya no sirve
+
+    def test_cerrar_sesion_exige_estar_autenticado(self):
+        self.assertEqual(self.client.post("/api/auth/logout/").status_code, 401)

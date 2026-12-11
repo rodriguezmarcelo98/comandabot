@@ -65,8 +65,11 @@ def verificar_firma(body: bytes, header: str | None) -> bool:
     """Valida X-Hub-Signature-256 con el App Secret de Meta."""
     secret = settings.WHATSAPP_APP_SECRET
     if not secret:
-        logger.warning("WHATSAPP_APP_SECRET no configurado: no se verifica la firma del webhook.")
-        return True
+        if settings.WHATSAPP_PERMITIR_SIN_FIRMA:
+            logger.warning("WHATSAPP_APP_SECRET no configurado: no se verifica la firma del webhook (solo desarrollo).")
+            return True
+        logger.error("WHATSAPP_APP_SECRET no configurado: se rechaza el webhook (no se puede validar que venga de Meta).")
+        return False
     if not header or not header.startswith("sha256="):
         return False
     esperado = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()

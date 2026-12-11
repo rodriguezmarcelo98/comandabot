@@ -10,6 +10,7 @@ from django.db.models import Case, Count, F, Max, OuterRef, Q, Subquery, Sum, Ti
 from django.http import FileResponse, Http404, HttpResponse
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
+from rest_framework.authtoken.models import Token
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
@@ -154,6 +155,14 @@ def panel(request, ruta=""):
             content_type="text/plain; charset=utf-8",
         )
     return HttpResponse(index.read_text(encoding="utf-8"))
+
+
+class CerrarSesionView(APIView):
+    """Revoca el token del usuario en el servidor: si roban o pierden un tablet, cerrar sesión corta de verdad el acceso."""
+
+    def post(self, request):
+        Token.objects.filter(user=request.user).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DesbloquearConfigView(APIView):

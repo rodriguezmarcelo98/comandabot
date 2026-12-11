@@ -20,6 +20,7 @@ MENSAJES = {
     400: "Solicitud inválida.",
     403: "No tienes permiso para hacer esto.",
     404: "No encontrado.",
+    429: "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
     500: "Error interno del servidor.",
 }
 

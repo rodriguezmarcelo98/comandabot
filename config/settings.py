@@ -40,6 +40,9 @@ if not DEBUG:
     # Producción (Railway): cookies solo por HTTPS. No se fuerza redirección aquí: la hace el borde de Railway.
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # HSTS solo para este host (sin includeSubdomains ni preload): el navegador no volverá a usar HTTP para el panel.
+    # El borde de Railway ya redirige HTTP a HTTPS, así que no se activa SECURE_SSL_REDIRECT (rompería el healthcheck).
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "604800"))  # 7 días; subir cuando todo esté estable
 
 # Probar el bot sin WhatsApp (endpoint /api/locales/<id>/simular/ y pestaña "Probar bot" del panel).
 # Solo en desarrollo: en producción (DJANGO_DEBUG=false) queda apagado salvo que se active a propósito.
@@ -64,6 +67,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",  # sirve /static/ (panel React, admin) en producción
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "comandas.limites.LimiteLoginMiddleware",  # tope de intentos de login por usuario (contra fuerza bruta)
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -204,6 +208,9 @@ WHATSAPP_ES_CONFIG_ID = os.getenv("WHATSAPP_ES_CONFIG_ID", "")
 TOKENS_CLAVE = os.getenv("TOKENS_CLAVE", "")
 # Tamaño máximo de audios/imágenes/PDF que se descargan y se envían a Gemini
 WHATSAPP_MAX_MEDIA_MB = int(os.getenv("WHATSAPP_MAX_MEDIA_MB", "10"))
+# Aceptar webhooks SIN firma cuando falta WHATSAPP_APP_SECRET: solo en desarrollo. En producción, sin el secreto
+# (por ejemplo, si se borra la variable por error) el webhook rechaza todo en vez de aceptar mensajes falsos.
+WHATSAPP_PERMITIR_SIN_FIRMA = env_bool("WHATSAPP_PERMITIR_SIN_FIRMA", DEBUG)
 # Responder 200 a Meta al instante y procesar el mensaje en un hilo aparte
 WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO = env_bool("WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO", True)
 

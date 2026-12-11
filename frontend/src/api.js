@@ -107,8 +107,11 @@ export async function login(username, password) {
 }
 
 export function logout() {
+  const token = leerToken()
   guardarToken(null)
   bloquearConfig()
+  // Revoca el token también en el servidor (si falla la red, igual se cierra la sesión en este navegador)
+  if (token) api.post('/auth/logout/', null, { headers: { Authorization: `Token ${token}` } }).catch(() => {})
 }
 
 // WhatsApp de soporte (SOPORTE_TELEFONO en el .env del servidor), se recibe junto con el usuario

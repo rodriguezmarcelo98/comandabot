@@ -153,8 +153,14 @@ se despliega con cada `git push origin main`), PostgreSQL y dos buckets privados
   todavía no hay uno, y borra los de más de `RESPALDOS_DIAS` (30). Contiene datos de clientes: bucket privado.
   Restaurar en una base vacía: `python manage.py migrate` y `python manage.py loaddata respaldo.json`.
   Los tokens de WhatsApp de cada local van cifrados con `TOKENS_CLAVE`: **sin esa clave no se pueden leer** (respaldarla fuera de Railway).
-- **Healthcheck** `/salud/`: configurado en el servicio de Railway (no en el repo: `railway.json` no se aplica a este servicio).
-  Evita los 502 al desplegar. Los 502/503 que igual lleguen los muestra Railway, no Django.
+- **Arranque y healthcheck**: `railway.json` (comando `./start.sh`, healthcheck `/salud/`, reinicio ante fallos) está en el repo y
+  además repetido en la configuración del servicio de Railway. **No borrar `railway.json` ni `start.sh` sin verificar el arranque**:
+  sin ellos Railway usa su comando por defecto y el panel queda sin estáticos, sin worker y sin respaldos.
+  Un `redeploy` reutiliza la imagen y no toma cambios de comando; para forzar una construcción nueva, reconectar el repo en Railway
+  o hacer push. Los 502/503 que igual lleguen los muestra Railway, no Django.
+- **Seguridad**: tope de intentos de login por usuario (5 por minuto y 30 por hora; panel y `/admin/`), webhook que rechaza todo si falta
+  `WHATSAPP_APP_SECRET` (salvo `DJANGO_DEBUG=true`), cierre de sesión que revoca el token en el servidor, HSTS de 7 días en el panel,
+  y la simulación del bot (`SIMULACION_HABILITADA`) apagada fuera de desarrollo.
 - **Errores**: `comandas/errores.py` y `templates/errores/` (400, 403, 404, 500 y fallo de CSRF con la marca; JSON en `/api/` y `/webhooks/`).
 - **Dominios**: el panel vive en `panel.comandabot.cl` (`PANEL_EN_RAIZ=true` redirige `/` a `/panel/`);
   la portada y las páginas legales públicas son un sitio estático en `comandabot.cl` (ver abajo).
