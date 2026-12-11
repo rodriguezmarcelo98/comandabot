@@ -2705,3 +2705,20 @@ class AvisoPrivacidadTests(BaseTest):
         self.assertContains(r, "76086428-5")
         self.assertContains(r, "ana@a.cl")
         self.assertEqual(self.client.get("/privacidad/no-existe/").status_code, 404)
+
+
+class LoginPanelConSesionAbiertaTests(TestCase):
+    """El login del panel (/api/auth/token/) no debe exigir CSRF aunque el navegador tenga sesión del admin."""
+
+    def test_token_con_sesion_de_admin_abierta(self):
+        from django.contrib.auth import get_user_model
+        from django.test import Client
+
+        User = get_user_model()
+        User.objects.create_superuser("admin", "a@a.cl", "clave-admin-123")
+        User.objects.create_user("dueno", password="clave-dueno-123")
+        c = Client(enforce_csrf_checks=True)
+        self.assertTrue(c.login(username="admin", password="clave-admin-123"))
+        r = c.post("/api/auth/token/", {"username": "dueno", "password": "clave-dueno-123"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("token", r.json())
