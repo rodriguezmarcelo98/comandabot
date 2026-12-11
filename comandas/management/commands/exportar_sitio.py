@@ -6,7 +6,7 @@ Exporta el sitio público (portada + páginas legales) como HTML estático a des
 despliegue/sitio/ es el repo git publicado en Render (github.com/rodriguezmarcelo98/comandabot-sitio):
 después de exportar, revisa con `git diff` y publica con `git commit` + `git push` dentro de esa carpeta.
 Se conservan .git y render.yaml; el resto se regenera.
-El panel NO se incluye: los enlaces a /panel/ se quitan de la versión estática.
+El panel NO se incluye (vive en su propio dominio): los enlaces a /panel/ apuntan a --panel (https://panel.comandabot.cl/).
 """
 
 import re
@@ -32,11 +32,9 @@ PAGINAS = {
 CONSERVAR = {".git", "render.yaml"}
 
 
-def sin_panel(html):
-    """Quita los enlaces al panel: en el sitio estático no existe."""
-    html = re.sub(r'\s*<a class="ingresar" href="/panel/">.*?</a>', "", html)
-    html = re.sub(r'\s*<li><a href="/panel/">Ingresar al panel</a></li>', "", html)
-    return re.sub(r'<a href="/panel/">(.*?)</a>', r"\1", html)
+def con_panel(html, panel_url):
+    """El panel no existe en el sitio estático: sus enlaces apuntan al dominio donde sí vive."""
+    return html.replace('href="/panel/"', f'href="{panel_url}"')
 
 
 class Command(BaseCommand):
@@ -44,9 +42,10 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--dominio", default="comandabot.cl")
+        parser.add_argument("--panel", default="https://panel.comandabot.cl/", help="URL del panel (dominio propio)")
         parser.add_argument("--salida", default=str(Path(settings.BASE_DIR) / "despliegue"))
 
-    def handle(self, *args, dominio, salida, **opts):
+    def handle(self, *args, dominio, panel, salida, **opts):
         sitio = Path(salida) / "sitio"
         sitio.mkdir(parents=True, exist_ok=True)
         for item in sitio.iterdir():
@@ -65,7 +64,7 @@ class Command(BaseCommand):
                 html = render_to_string(plantilla, {"actualizado": actualizado}, request=fabrica.get(ruta))
                 destino = sitio / ruta.strip("/") / "index.html"
                 destino.parent.mkdir(parents=True, exist_ok=True)
-                destino.write_text(sin_panel(html), encoding="utf-8")
+                destino.write_text(con_panel(html, panel), encoding="utf-8")
 
         estaticos = Path(settings.BASE_DIR) / "comandas" / "static" / "sitio"
         (sitio / "static" / "sitio").mkdir(parents=True, exist_ok=True)

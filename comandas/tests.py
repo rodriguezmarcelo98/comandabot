@@ -2817,3 +2817,14 @@ class PaginasDeErrorTests(TestCase):
     def test_salud(self):
         r = self.client.get("/salud/")
         self.assertEqual((r.status_code, r.content), (200, b"ok"))
+
+
+class ExportarSitioTests(TestCase):
+    def test_los_enlaces_al_panel_apuntan_al_dominio_del_panel(self):
+        from comandas.management.commands.exportar_sitio import con_panel
+
+        html = '<a class="ingresar" href="/panel/">Ingresar</a> <a href="/privacidad/">x</a> <a href="/panel/">panel</a>'
+        out = con_panel(html, "https://panel.comandabot.cl/")
+        self.assertEqual(out.count('href="https://panel.comandabot.cl/"'), 2)
+        self.assertIn('href="/privacidad/"', out)
+        self.assertNotIn('href="/panel/"', out)

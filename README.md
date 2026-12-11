@@ -141,9 +141,34 @@ npm run dev        # desarrollo con recarga en caliente: http://localhost:5173 (
 - **Sonido:** los navegadores no dejan reproducir audio hasta que el usuario toca la página; el panel muestra un aviso para ese primer toque. La campana está en `frontend/public/campana.wav` (reemplazable).
 - Para una pantalla fija en cocina, dejar la pestaña **visible**: con la pestaña en segundo plano Chrome puede espaciar el polling a 1 vez por minuto.
 
-## Producción (próximos pasos)
+## Producción (Railway)
 
-- `DJANGO_DEBUG=false`, `DATABASE_URL` con PostgreSQL, `gunicorn config.wsgi -b 0.0.0.0:8010 -w 3`.
-- Servir estáticos con `collectstatic` + WhiteNoise o Nginx (incluye el build del panel).
-- Procesar el webhook en una cola (Celery/RQ) para responder 200 a Meta al instante.
-- Audios: descargar el media y transcribirlo con Gemini (es multimodal).
+En línea en https://panel.comandabot.cl. Un proyecto de Railway con tres piezas: el servicio `comandabot` (este repo,
+se despliega con cada `git push origin main`), PostgreSQL y dos buckets privados de Cloudflare R2.
+
+- **Arranque** (`start.sh`): migra, `collectstatic` (WhiteNoise sirve el panel compilado), deja corriendo en segundo plano
+  el worker de la cola (`procesar_cola`, se relanza solo si cae) y el respaldo diario, y sirve con gunicorn.
+- **Media** (fotos, audios, PDF, comprobantes): bucket R2 `R2_BUCKET_MEDIA`. Sin variables `R2_*` va al disco (`MEDIA_ROOT`).
+- **Respaldos**: cada hora `respaldar_bd --si-toca` sube a `R2_BUCKET_RESPALDOS` un JSON comprimido (dumpdata) si hoy
+  todavía no hay uno, y borra los de más de `RESPALDOS_DIAS` (30). Contiene datos de clientes: bucket privado.
+  Restaurar en una base vacía: `python manage.py migrate` y `python manage.py loaddata respaldo.json`.
+  Los tokens de WhatsApp de cada local van cifrados con `TOKENS_CLAVE`: **sin esa clave no se pueden leer** (respaldarla fuera de Railway).
+- **Healthcheck** `/salud/`: configurado en el servicio de Railway (no en el repo: `railway.json` no se aplica a este servicio).
+  Evita los 502 al desplegar. Los 502/503 que igual lleguen los muestra Railway, no Django.
+- **Errores**: `comandas/errores.py` y `templates/errores/` (400, 403, 404, 500 y fallo de CSRF con la marca; JSON en `/api/` y `/webhooks/`).
+- **Dominios**: el panel vive en `panel.comandabot.cl` (`PANEL_EN_RAIZ=true` redirige `/` a `/panel/`);
+  la portada y las páginas legales públicas son un sitio estático en `comandabot.cl` (ver abajo).
+- **Variables**: ver `.env.example`. En producción `DJANGO_DEBUG=false` exige `TOKENS_CLAVE`.
+- **Webhook de Meta**: `https://panel.comandabot.cl/webhooks/whatsapp/`.
+
+### Publicar el sitio estático (comandabot.cl)
+
+Tras cambiar portada, textos legales o su fecha de actualización (`comandas/sitio.py`):
+
+```
+python manage.py exportar_sitio
+cd despliegue/sitio && git diff        # revisar
+git add -A && git commit -m "..." && git push   # Render lo publica solo
+```
+
+`despliegue/sitio` es otro repositorio (`comandabot-sitio`) y no forma parte de este.
