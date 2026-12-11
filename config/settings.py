@@ -37,6 +37,9 @@ if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
 
+# True en el dominio del panel: "/" redirige a "/panel/" (ver config/urls.py)
+PANEL_EN_RAIZ = env_bool("PANEL_EN_RAIZ", False)
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
