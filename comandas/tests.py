@@ -2722,3 +2722,54 @@ class LoginPanelConSesionAbiertaTests(TestCase):
         r = c.post("/api/auth/token/", {"username": "dueno", "password": "clave-dueno-123"})
         self.assertEqual(r.status_code, 200)
         self.assertIn("token", r.json())
+
+
+class RespaldosTests(TestCase):
+    """Respaldo de la base a R2 (cliente falso: sin red)."""
+
+    class FakeR2:
+        def __init__(self):
+            self.objetos = {}
+
+        def put_object(self, Bucket, Key, Body, ContentType=None):
+            self.objetos[Key] = Body
+
+        def delete_object(self, Bucket, Key):
+            self.objetos.pop(Key, None)
+
+        def list_objects_v2(self, Bucket, Prefix="", **kw):
+            return {"Contents": [{"Key": k} for k in sorted(self.objetos) if k.startswith(Prefix)], "IsTruncated": False}
+
+    def setUp(self):
+        from comandas.models import Local
+
+        Local.objects.create(nombre="Local R", slug="local-r", whatsapp_phone_number_id="123")
+
+    @override_settings(R2_BUCKET_RESPALDOS="b", RESPALDOS_DIAS=30)
+    def test_respaldo_contiene_la_base_y_rota_los_antiguos(self):
+        import gzip
+        import json
+        from datetime import datetime, timedelta, timezone as tz
+
+        from comandas import respaldos
+
+        r2 = self.FakeR2()
+        r2.objetos["respaldos/2026-01-01_0300.json.gz"] = b"viejo"  # más de 30 días: se borra
+        r2.objetos["respaldos/2026-12-01_0300.json.gz"] = b"reciente"  # se conserva
+        ahora = datetime(2026, 12, 11, 12, 0, tzinfo=tz.utc)
+        clave = respaldos.respaldar(r2, ahora=ahora)
+        datos = json.loads(gzip.decompress(r2.objetos[clave]))
+        self.assertTrue(any(d["model"] == "comandas.local" and d["fields"]["slug"] == "local-r" for d in datos))
+        self.assertNotIn("respaldos/2026-01-01_0300.json.gz", r2.objetos)
+        self.assertIn("respaldos/2026-12-01_0300.json.gz", r2.objetos)
+        self.assertTrue(respaldos.hay_respaldo_de_hoy(r2, ahora=ahora))
+        self.assertFalse(respaldos.hay_respaldo_de_hoy(r2, ahora=ahora + timedelta(days=1)))
+
+    def test_sin_r2_configurado_no_respalda(self):
+        from django.core.management import call_command
+
+        from io import StringIO
+
+        out = StringIO()
+        call_command("respaldar_bd", "--si-toca", stdout=out)
+        self.assertIn("desactivados", out.getvalue())

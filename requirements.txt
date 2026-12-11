@@ -11,3 +11,5 @@ dj-database-url==3.1.2
 psycopg[binary]==3.3.8  # solo necesario si usás PostgreSQL
 gunicorn==26.2.0        # servidor de producción
 whitenoise==6.9.0         # sirve los archivos estáticos (panel, admin) desde gunicorn
+django-storages[s3]==1.14.6  # media en Cloudflare R2 (comandas: STORAGES en settings)
+boto3==1.44.23          # cliente S3/R2 (respaldos y media)

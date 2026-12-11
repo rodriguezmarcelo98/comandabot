@@ -111,6 +111,31 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+# --- Cloudflare R2 (compatible con S3) ----------------------------------------------------
+# Media de los clientes (fotos, audios, PDF, comprobantes) y respaldos de la base. Sin estas variables
+# la media va al disco (MEDIA_ROOT) y los respaldos quedan desactivados (desarrollo).
+R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "").strip()  # https://<ACCOUNT_ID>.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "").strip()
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "").strip()
+R2_BUCKET_MEDIA = os.getenv("R2_BUCKET_MEDIA", "").strip()
+R2_BUCKET_RESPALDOS = os.getenv("R2_BUCKET_RESPALDOS", "").strip()
+RESPALDOS_DIAS = int(os.getenv("RESPALDOS_DIAS", "30"))  # cuántos días se conservan los respaldos
+R2_CONFIGURADO = bool(R2_ENDPOINT_URL and R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY)
+if R2_CONFIGURADO and R2_BUCKET_MEDIA:
+    # Buckets privados: los archivos solo salen por la API autenticada (FileField.open), nunca por URL pública
+    STORAGES["default"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            "bucket_name": R2_BUCKET_MEDIA,
+            "endpoint_url": R2_ENDPOINT_URL,
+            "access_key": R2_ACCESS_KEY_ID,
+            "secret_key": R2_SECRET_ACCESS_KEY,
+            "region_name": "auto",
+            "signature_version": "s3v4",
+            "file_overwrite": False,
+            "default_acl": None,
+        },
+    }
 # Archivos subidos (comprobantes). NO se sirven públicamente: solo por la API autenticada.
 MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
