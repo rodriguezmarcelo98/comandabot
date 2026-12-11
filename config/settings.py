@@ -48,6 +48,9 @@ if not DEBUG:
 # Solo en desarrollo: en producción (DJANGO_DEBUG=false) queda apagado salvo que se active a propósito.
 SIMULACION_HABILITADA = env_bool("SIMULACION_HABILITADA", DEBUG)
 
+# Portada pública (sitio estático). Con PANEL_EN_RAIZ, los enlaces "inicio" de las páginas legales que sirve este
+# dominio van allá, porque aquí "/" lleva al panel.
+PORTADA_URL = os.getenv("PORTADA_URL", "https://comandabot.cl").strip().rstrip("/")
 # True en el dominio del panel: "/" redirige a "/panel/" (ver config/urls.py)
 PANEL_EN_RAIZ = env_bool("PANEL_EN_RAIZ", False)
 

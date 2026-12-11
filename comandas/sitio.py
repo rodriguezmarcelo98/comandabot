@@ -26,7 +26,9 @@ def datos_empresa(request):
             "telefono": settings.SOPORTE_TELEFONO,
             "whatsapp_url": f"https://wa.me/{telefono}?text={quote(MENSAJE_WHATSAPP)}" if telefono else "",
             "sitio_url": settings.SITIO_URL,
-        }
+        },
+        # Vacío = enlaces relativos (sitio estático y desarrollo); con PANEL_EN_RAIZ, "/" es el panel: ir a la portada real
+        "portada_url": settings.PORTADA_URL if settings.PANEL_EN_RAIZ else "",
     }
 
 

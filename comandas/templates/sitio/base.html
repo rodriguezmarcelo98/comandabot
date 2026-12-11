@@ -20,14 +20,14 @@
 
   <header class="encabezado {% block clase_encabezado %}{% endblock %}">
     <div class="contenedor">
-      <a class="marca" href="{% url 'inicio' %}" aria-label="ComandaBot, inicio">
+      <a class="marca" href="{{ portada_url }}{% url 'inicio' %}" aria-label="ComandaBot, inicio">
         {% include "sitio/_logo.svg" %}
         ComandaBot
       </a>
       <nav class="navegacion" aria-label="Principal">
-        <a class="ancla" href="{% url 'inicio' %}#como-funciona">Cómo funciona</a>
-        <a class="ancla" href="{% url 'inicio' %}#para-quien">Para quién</a>
-        <a class="ancla" href="{% url 'inicio' %}#preguntas">Preguntas</a>
+        <a class="ancla" href="{{ portada_url }}{% url 'inicio' %}#como-funciona">Cómo funciona</a>
+        <a class="ancla" href="{{ portada_url }}{% url 'inicio' %}#para-quien">Para quién</a>
+        <a class="ancla" href="{{ portada_url }}{% url 'inicio' %}#preguntas">Preguntas</a>
         <a class="ingresar" href="/panel/">Ingresar<span class="al-panel"> al panel</span></a>
       </nav>
     </div>
@@ -38,7 +38,7 @@
   <footer class="pie">
     <div class="contenedor">
       <div>
-        <a class="marca" href="{% url 'inicio' %}">{% include "sitio/_logo.svg" %} ComandaBot</a>
+        <a class="marca" href="{{ portada_url }}{% url 'inicio' %}">{% include "sitio/_logo.svg" %} ComandaBot</a>
         <address>
           {% if empresa.nombre_legal %}{{ empresa.nombre_legal }}{% else %}<span class="falta">Falta EMPRESA_NOMBRE_LEGAL en .env</span>{% endif %}<br>
           RUT {% if empresa.rut %}{{ empresa.rut }}{% else %}<span class="falta">Falta EMPRESA_RUT</span>{% endif %}<br>

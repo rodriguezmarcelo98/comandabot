@@ -57,7 +57,7 @@ class Command(BaseCommand):
                 item.unlink()
 
         fabrica = RequestFactory()
-        with override_settings(SITIO_URL=f"https://{dominio}", ALLOWED_HOSTS=["*"]):
+        with override_settings(SITIO_URL=f"https://{dominio}", ALLOWED_HOSTS=["*"], PANEL_EN_RAIZ=False):
             for ruta, plantilla in PAGINAS.items():
                 # Cada página con su fecha (términos y encargo tienen la suya: ver sitio.py)
                 actualizado = resolve(ruta).func.view_initkwargs.get("actualizado", Pagina.actualizado)

@@ -2902,3 +2902,21 @@ class SeguridadTests(TestCase):
 
     def test_cerrar_sesion_exige_estar_autenticado(self):
         self.assertEqual(self.client.post("/api/auth/logout/").status_code, 401)
+
+
+class EnlacesAlInicioTests(TestCase):
+    """En el dominio del panel "/" lleva al panel: el menú de las páginas legales debe ir a la portada real."""
+
+    @override_settings(PANEL_EN_RAIZ=True, PORTADA_URL="https://comandabot.cl")
+    def test_en_el_dominio_del_panel_el_menu_va_a_la_portada(self):
+        html = self.client.get("/terminos/").content.decode()
+        for ancla in ("como-funciona", "para-quien", "preguntas"):
+            self.assertIn(f'href="https://comandabot.cl/#{ancla}"', html)
+        self.assertIn('class="marca" href="https://comandabot.cl/"', html)
+        self.assertNotIn('href="/#para-quien"', html)
+
+    @override_settings(PANEL_EN_RAIZ=False)
+    def test_sin_panel_en_raiz_los_enlaces_siguen_relativos(self):
+        html = self.client.get("/terminos/").content.decode()
+        self.assertIn('href="/#para-quien"', html)
+        self.assertNotIn("comandabot.cl/#", html)
