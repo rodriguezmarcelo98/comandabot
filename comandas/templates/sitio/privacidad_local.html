@@ -1,0 +1,44 @@
+{% extends "sitio/legal.html" %}
+{% block titulo %}Privacidad · {{ local.nombre }}{% endblock %}
+{% block titulo_legal %}Aviso de privacidad de {{ local.nombre }}{% endblock %}
+{% block texto %}
+<p class="resumen"><strong>En corto:</strong> {{ local.nombre }} usa tus datos solo para atender los pedidos que haces por WhatsApp. Te atiende un asistente automático y, cuando lo pides, una persona del local. No vende tus datos ni los usa para publicidad.</p>
+
+<h2>1. Quién es responsable de tus datos</h2>
+<p>{{ titular.razon_social }}, RUT {{ titular.rut }}, que atiende como «{{ local.nombre }}»{% if local.direccion %}, en {{ local.direccion }}{% endif %}. Para cualquier consulta sobre tus datos escribe a <a href="mailto:{{ titular.email }}">{{ titular.email }}</a> o por este mismo WhatsApp.</p>
+
+<h2>2. Qué datos usamos</h2>
+<ul>
+  <li>Tu número de teléfono, nombre de perfil o nombre de usuario de WhatsApp.</li>
+  <li>Lo que nos escribes o envías: textos, notas de voz, fotos y documentos.</li>
+  <li>Los datos de tu pedido: productos, nombre, dirección de entrega, fecha y hora, medio de pago y notas.</li>
+  <li>Los comprobantes de transferencia que envías y lo que se lee en ellos (monto, fecha, banco y destinatario).</li>
+</ul>
+<p>Todos los entregas tú, por WhatsApp. No nos envíes datos de salud ni otros datos sensibles: no los necesitamos.</p>
+
+<h2>3. Para qué y con qué base</h2>
+<p>Para responder tus mensajes, tomar y preparar tu pedido, calcular el total, coordinar el retiro o la entrega y revisar tu pago. La base es la ejecución del pedido que tú pides, o las gestiones previas que solicitas, como consultar el menú (artículo 13 letra c de la Ley N° 19.628).</p>
+
+<h2>4. Asistente automático</h2>
+<p>Un asistente con inteligencia artificial interpreta tus mensajes y te responde. Los precios y totales los calcula el sistema con el menú del local, y una persona del local revisa los pedidos. El asistente no toma decisiones con efectos legales sobre ti. Si quieres hablar con una persona, pídelo en el chat.</p>
+
+<h2>5. Con quién se comparten</h2>
+<table>
+  <thead><tr><th>Quién</th><th>Para qué</th></tr></thead>
+  <tbody>
+    <tr><td>ComandaBot ({% include "sitio/_responsable.html" %})</td><td>Opera el asistente y el sistema de pedidos por encargo del local, con un <a href="{% url 'encargo' %}">contrato de encargo de datos</a>.</td></tr>
+    <tr><td>Google (Gemini API)</td><td>Interpretar los mensajes, por cuenta de ComandaBot.</td></tr>
+    <tr><td>Meta (WhatsApp)</td><td>Transportar los mensajes de WhatsApp.</td></tr>
+  </tbody>
+</table>
+<p>Algunos datos se procesan en Estados Unidos, con garantías contractuales que limitan su uso a prestar el servicio. No se venden ni se usan para publicidad.</p>
+
+<h2>6. Cuánto tiempo se guardan</h2>
+<p>Mientras el local use ComandaBot, para mantener el historial de tus pedidos. Si deja de usarlo, se eliminan dentro de 90 días, salvo lo que la ley obligue a conservar (por ejemplo, por temas tributarios).</p>
+
+<h2>7. Cómo se protegen</h2>
+<p>Las conexiones van cifradas, el acceso al panel del local exige contraseña y cada local ve solo los datos de sus propios clientes.</p>
+
+<h2>8. Tus derechos</h2>
+<p>Puedes pedir acceso a tus datos, corregirlos, eliminarlos, oponerte a su uso y, cuando corresponda, su portabilidad. Escríbele al local a <a href="mailto:{{ titular.email }}">{{ titular.email }}</a> o por WhatsApp. También puedes escribir a ComandaBot a {% include "sitio/_email.html" %}, que coordinará con el local. Si no te responden o rechazan tu solicitud, puedes reclamar ante la Agencia de Protección de Datos Personales.</p>
+{% endblock %}

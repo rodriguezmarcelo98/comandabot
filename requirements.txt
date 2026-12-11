@@ -1,0 +1,13 @@
+# Versiones exactas: todo servidor instala lo mismo que desarrollo. Para actualizar una librería:
+# cambiar el número aquí, instalar, correr los tests y probar el bot con Gemini real antes de desplegar.
+Django==5.2.19
+djangorestframework==3.18.3
+google-genai==3.0.0
+httpx2==2.16.0          # lo importamos directo (errores de red de Gemini); viene con google-genai 3
+requests==2.34.2
+python-dotenv==1.2.4
+cryptography==50.0.2   # cifra los tokens de WhatsApp de cada local (comandas/cifrado.py)
+dj-database-url==3.1.2
+psycopg[binary]==3.3.8  # solo necesario si usás PostgreSQL
+gunicorn==26.2.0        # servidor de producción
+whitenoise==6.9.0         # sirve los archivos estáticos (panel, admin) desde gunicorn

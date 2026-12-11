@@ -1,0 +1,88 @@
+{% extends "sitio/legal.html" %}
+{% block titulo %}Política de privacidad · ComandaBot{% endblock %}
+{% block titulo_legal %}Política de privacidad{% endblock %}
+{% block texto %}
+<div class="resumen">
+  <p><b>En corto:</b> ComandaBot procesa los mensajes que los clientes envían por WhatsApp a los locales que usan el servicio, solo para tomar y registrar sus pedidos. No vendemos datos, no los usamos para publicidad y no los compartimos entre locales.</p>
+</div>
+
+<h2>1. Quién es responsable</h2>
+<p>El servicio ComandaBot es prestado por {% include "sitio/_responsable.html" %} (en adelante, “ComandaBot”, “nosotros”). Puedes escribirnos a {% include "sitio/_email.html" %}.</p>
+<p>Según quién seas, nuestro rol es distinto:</p>
+<ul>
+  <li><b>Si eres dueño o trabajador de un local</b> que usa el panel, o visitas este sitio, somos <b>responsables</b> del tratamiento de tus datos.</li>
+  <li><b>Si eres cliente de un local</b> y le escribiste por WhatsApp, el responsable de tus datos es <b>ese local</b>. ComandaBot actúa como <b>encargado</b>: los tratamos por cuenta del local y solo para atender tus pedidos.</li>
+</ul>
+
+<h2>2. Qué datos tratamos</h2>
+<h3>Clientes que escriben a un local por WhatsApp</h3>
+<ul>
+  <li>Número de teléfono y nombre de perfil de WhatsApp.</li>
+  <li>Los mensajes que envías al local: textos, notas de voz, imágenes y documentos.</li>
+  <li>Datos del pedido: productos, nombre para el pedido, dirección de entrega, fecha y hora de retiro, medio de pago y notas.</li>
+  <li>Comprobantes de transferencia que envías, y los datos que se leen en ellos (monto, fecha, banco y destinatario).</li>
+</ul>
+<h3>Usuarios del panel (locales)</h3>
+<ul>
+  <li>Nombre de usuario y contraseña (guardada cifrada, nunca en texto legible).</li>
+  <li>Datos del local: nombre, dirección, horario, menú, precios, reglas para el bot y datos bancarios para recibir transferencias.</li>
+</ul>
+<h3>Visitantes de este sitio</h3>
+<p>Este sitio no usa herramientas de analítica ni publicidad. Solo se registran los datos técnicos mínimos de cada visita (como la dirección IP) en los registros del servidor, por seguridad.</p>
+
+<h2>3. Para qué los usamos</h2>
+<ul>
+  <li>Entender tu mensaje y responderte en nombre del local.</li>
+  <li>Calcular el total del pedido con los precios del menú del local y registrarlo.</li>
+  <li>Mostrar el pedido al local en su panel, imprimir la comanda y avisarle si necesita atenderte una persona.</li>
+  <li>Asociar los comprobantes de transferencia al pedido correspondiente.</li>
+  <li>Dar soporte a los locales y mantener la seguridad del servicio.</li>
+</ul>
+<p>La base legal es la ejecución del servicio que pediste (tu pedido al local, o el contrato del local con nosotros) y el interés legítimo en mantener el servicio seguro. No tomamos decisiones automatizadas con efectos legales sobre ti: el bot solo ayuda a registrar pedidos, y el local siempre puede revisarlos y corregirlos.</p>
+
+<h2>4. Con quién se comparten</h2>
+<p>Solo con los proveedores necesarios para que el servicio funcione, que tratan los datos por nuestra cuenta:</p>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Proveedor</th><th>Para qué</th><th>Qué recibe</th></tr></thead>
+  <tbody>
+    <tr><td>Meta Platforms (WhatsApp Business Platform)</td><td>Recibir y enviar los mensajes de WhatsApp</td><td>Los mensajes entre el cliente y el local</td></tr>
+    <tr><td>Google (Gemini API)</td><td>Interpretar los mensajes con inteligencia artificial</td><td>El texto, los audios o imágenes del mensaje y el contexto de la conversación</td></tr>
+    <tr><td>Proveedor de servidores</td><td>Alojar el sistema y la base de datos</td><td>Todos los datos del servicio, cifrados en tránsito</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Algunos de estos proveedores procesan datos fuera de Chile, principalmente en Estados Unidos. Exigimos que lo hagan con medidas de seguridad adecuadas y solo para prestarnos el servicio.</p>
+<p>Cada local ve únicamente los pedidos y conversaciones de sus propios clientes. No vendemos ni arrendamos datos, ni los usamos para publicidad.</p>
+
+<h2>5. Cuánto tiempo los guardamos</h2>
+<ul>
+  <li>Conversaciones, pedidos y comprobantes: mientras el local use ComandaBot, para que pueda consultar su historial.</li>
+  <li>Cuando un local deja el servicio, eliminamos sus datos y los de sus clientes dentro de 90 días, salvo que una ley nos obligue a conservar algo por más tiempo.</li>
+  <li>Registros técnicos del servidor: hasta 90 días.</li>
+</ul>
+
+<h2>6. Cómo los protegemos</h2>
+<p>Las conexiones van cifradas (HTTPS). El panel exige usuario y contraseña, y la configuración pide la contraseña de nuevo. Los comprobantes y archivos que envían los clientes no son públicos: solo los ve el local, desde su panel.</p>
+
+<h2>7. Tus derechos</h2>
+<p>Conforme a la Ley N° 19.628 sobre protección de la vida privada y la normativa chilena que la complemente o reemplace, puedes pedir <b>acceso</b> a tus datos, su <b>rectificación</b> si están mal, su <b>eliminación</b>, <b>oponerte</b> a su tratamiento y, cuando corresponda, su <b>portabilidad</b>.</p>
+<p>Si eres cliente de un local, puedes pedírselo directamente al local o escribirnos a nosotros; si nos escribes, coordinaremos con el local. Respondemos dentro de los plazos legales.</p>
+
+<h2 id="eliminar-datos">8. Cómo eliminar tus datos</h2>
+<p>Para pedir que borremos tus conversaciones y pedidos, escríbenos a {% include "sitio/_email.html" %}{% if empresa.telefono %} o por WhatsApp al <a href="{{ empresa.whatsapp_url }}">{{ empresa.telefono }}</a>{% endif %} indicando:</p>
+<ul>
+  <li>El número de teléfono desde el que escribiste.</li>
+  <li>El nombre del local al que le escribiste (si lo recuerdas).</li>
+</ul>
+<p>Confirmaremos que el número es tuyo y eliminaremos los datos dentro de 30 días. Puede que el local deba conservar algunos datos de pedidos ya pagados por obligaciones tributarias; si es así, te lo informaremos.</p>
+
+<h2>9. Menores de edad</h2>
+<p>ComandaBot no está dirigido a menores de 14 años. Si crees que un menor nos entregó datos, escríbenos y los eliminaremos.</p>
+
+<h2>10. Cookies</h2>
+<p>Este sitio y el panel solo usan almacenamiento necesario para funcionar. Lo detallamos en la <a href="{% url 'cookies' %}">política de cookies</a>.</p>
+
+<h2>11. Cambios a esta política</h2>
+<p>Si cambiamos esta política, publicaremos la nueva versión aquí con su fecha. Si el cambio es importante, se lo avisaremos a los locales que usan el servicio.</p>
+{% endblock %}

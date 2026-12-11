@@ -1,0 +1,65 @@
+{% extends "sitio/legal.html" %}
+{% block titulo %}Términos del servicio · ComandaBot{% endblock %}
+{% block titulo_legal %}Términos del servicio{% endblock %}
+{% block texto %}
+<div class="resumen">
+  <p><b>En corto:</b> ComandaBot es una herramienta que atiende el WhatsApp de tu local y te ayuda a organizar los pedidos. Tú sigues a cargo de tu negocio: tu menú, tus precios, tus clientes y lo que preparas.</p>
+</div>
+
+<h2>1. Quiénes somos</h2>
+<p>Estos términos regulan el uso de ComandaBot, servicio prestado por {% include "sitio/_responsable.html" %} (“ComandaBot”). Los aceptan los locales que contratan el servicio (“el Local”) y las personas que usan el panel en su nombre.</p>
+
+<h2>2. Qué incluye el servicio</h2>
+<ul>
+  <li>Un asistente (bot) que responde los mensajes de WhatsApp del número del Local, usando inteligencia artificial para entenderlos.</li>
+  <li>Un panel web para ver y gestionar pedidos, conversaciones, menú, horario y configuración.</li>
+  <li>Las funciones específicas, el precio y la forma de pago se acuerdan con cada Local según su plan.</li>
+</ul>
+
+<h2>3. Cómo funciona el bot y sus límites</h2>
+<p>El bot interpreta lo que escriben los clientes, pero los precios, totales, costos de envío y datos bancarios los calcula y envía el sistema a partir de lo que el Local configura. Aun así:</p>
+<ul>
+  <li>La inteligencia artificial puede equivocarse al entender un mensaje. El Local debe revisar cada pedido en el panel antes de prepararlo.</li>
+  <li>Cuando el bot no sabe responder algo, avisa al Local para que atienda una persona. El Local es responsable de responder esas conversaciones.</li>
+  <li>La lectura de comprobantes de transferencia es una ayuda: no confirma que el dinero llegó. El Local debe verificar los pagos en su banco.</li>
+</ul>
+
+<h2>4. Responsabilidades del Local</h2>
+<ul>
+  <li>Mantener actualizados su menú, precios, horario, disponibilidad y datos de pago.</li>
+  <li>Cumplir las políticas de WhatsApp Business y de comercio de Meta, y usar el servicio solo para atender pedidos de su negocio.</li>
+  <li>Conectar su propia cuenta de WhatsApp Business, aceptando directamente las condiciones de Meta, y mantener en Meta un medio de pago para los mensajes que Meta cobre. Esos cobros son de Meta al Local y no forman parte del precio de ComandaBot.</li>
+  <li>Informar a sus clientes que los atiende un asistente automático y que sus datos se tratan según la <a href="{% url 'privacidad' %}">política de privacidad</a>.</li>
+  <li>Cuidar sus contraseñas y avisarnos si cree que alguien accedió sin permiso.</li>
+  <li>Responder ante sus clientes por los productos que vende, su calidad, entrega, cobros y devoluciones.</li>
+</ul>
+<p>ComandaBot no procesa pagos: las transferencias y cobros van directamente del cliente al Local.</p>
+
+<h2>5. Disponibilidad</h2>
+<p>Trabajamos para que el servicio esté disponible siempre, pero puede haber interrupciones por mantenciones o por fallas de servicios de terceros de los que dependemos, como WhatsApp (Meta) o el proveedor de inteligencia artificial. Si el bot no puede procesar un mensaje, se lo informa al cliente y avisa al Local en el panel.</p>
+
+<h2>6. Datos personales</h2>
+<p>Respecto de los datos de sus clientes, el Local es el responsable y ComandaBot actúa como encargado: los tratamos solo para prestar el servicio, según la <a href="{% url 'privacidad' %}">política de privacidad</a>, y no los usamos para otros fines. Las condiciones de ese encargo están en el <a href="{% url 'encargo' %}">contrato de encargo de tratamiento de datos</a>, que el Local acepta en el panel.</p>
+
+<h2>7. Suspensión y término</h2>
+<ul>
+  <li>El Local puede dejar de usar el servicio cuando quiera, avisándonos por escrito.</li>
+  <li>Podemos suspender el servicio si hay falta de pago, uso contrario a la ley o a las políticas de WhatsApp, o riesgo para la seguridad, avisando al Local cuando sea posible.</li>
+  <li>Al terminar, el Local puede pedirnos una copia de sus pedidos antes de que eliminemos los datos, según los plazos de la política de privacidad.</li>
+</ul>
+
+<h2>8. Propiedad intelectual</h2>
+<p>El software, el panel y la marca ComandaBot nos pertenecen. El menú, las fotos, los textos y los datos del Local son del Local, que nos autoriza a usarlos solo para prestarle el servicio.</p>
+
+<h2>9. Limitación de responsabilidad</h2>
+<p>En la medida que la ley lo permita, ComandaBot no responde por pérdidas indirectas, como ventas no realizadas, ni por errores derivados de información incorrecta configurada por el Local o de fallas de servicios de terceros. Nuestra responsabilidad total se limita al monto pagado por el Local en los tres meses anteriores al hecho que la origina. Nada de esto limita los derechos irrenunciables que la ley chilena otorga a los consumidores.</p>
+
+<h2>10. Cambios a estos términos</h2>
+<p>Podemos actualizar estos términos. Publicaremos la nueva versión aquí y avisaremos a los Locales con al menos 15 días de anticipación si el cambio los afecta de forma importante.</p>
+
+<h2>11. Ley aplicable</h2>
+<p>Estos términos se rigen por las leyes de Chile. Cualquier controversia se someterá a los tribunales ordinarios de justicia de Santiago.</p>
+
+<h2>12. Contacto</h2>
+<p>Para cualquier consulta sobre estos términos, escríbenos a {% include "sitio/_email.html" %}.</p>
+{% endblock %}

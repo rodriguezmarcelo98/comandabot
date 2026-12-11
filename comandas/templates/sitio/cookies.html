@@ -1,0 +1,39 @@
+{% extends "sitio/legal.html" %}
+{% block titulo %}Política de cookies · ComandaBot{% endblock %}
+{% block titulo_legal %}Política de cookies{% endblock %}
+{% block texto %}
+<div class="resumen">
+  <p><b>En corto:</b> no usamos cookies de publicidad ni de analítica, y no cargamos nada de terceros (ni siquiera las fuentes). Solo guardamos lo necesario para que el panel funcione, por eso no te pedimos aceptar cookies.</p>
+</div>
+
+<h2>1. Qué son</h2>
+<p>Las cookies y el almacenamiento local son pequeños datos que un sitio guarda en tu navegador, por ejemplo para recordar que ya iniciaste sesión.</p>
+
+<h2>2. Este sitio</h2>
+<p>Las páginas públicas de ComandaBot (esta, la portada y las demás políticas) no guardan cookies ni datos en tu navegador.</p>
+
+<h2>3. El panel de los locales</h2>
+<p>Al usar el panel en <a href="/panel/">/panel/</a>, el navegador guarda estos datos, todos necesarios para que funcione. No se comparten con nadie.</p>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Nombre</th><th>Tipo</th><th>Para qué</th><th>Duración</th></tr></thead>
+  <tbody>
+    <tr><td>comandabot.token</td><td>Almacenamiento local</td><td>Mantener tu sesión iniciada</td><td>Hasta que cierres sesión</td></tr>
+    <tr><td>comandabot.local</td><td>Almacenamiento local</td><td>Recordar qué local estabas viendo</td><td>Hasta que lo borres</td></tr>
+    <tr><td>comandabot.vista</td><td>Almacenamiento local</td><td>Recordar la pantalla abierta</td><td>Hasta que lo borres</td></tr>
+    <tr><td>comandabot.sonido</td><td>Almacenamiento local</td><td>Recordar si el sonido de pedidos está activado</td><td>Hasta que lo borres</td></tr>
+    <tr><td>comandabot.probar.*</td><td>Almacenamiento local</td><td>Número del cliente ficticio del chat de prueba</td><td>Hasta que lo borres</td></tr>
+    <tr><td>csrftoken, sessionid</td><td>Cookie</td><td>Seguridad del área de administración (solo personal de ComandaBot)</td><td>Sesión / hasta 1 año</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>4. Cómo borrarlas</h2>
+<p>Puedes borrarlas cuando quieras desde la configuración de tu navegador, en la sección de privacidad o datos de sitios. Si lo haces, tendrás que volver a iniciar sesión en el panel.</p>
+
+<h2>5. Cambios</h2>
+<p>Si en el futuro agregamos cookies que no sean estrictamente necesarias, actualizaremos esta página y te pediremos permiso antes de usarlas.</p>
+
+<h2>6. Contacto</h2>
+<p>Dudas sobre esta política: {% include "sitio/_email.html" %}.</p>
+{% endblock %}

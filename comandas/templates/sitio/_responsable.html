@@ -1,0 +1,1 @@
+{% if empresa.nombre_legal %}{{ empresa.nombre_legal }}{% else %}<span class="falta">EMPRESA_NOMBRE_LEGAL</span>{% endif %}, RUT {% if empresa.rut %}{{ empresa.rut }}{% else %}<span class="falta">EMPRESA_RUT</span>{% endif %}{% if empresa.direccion %}, con domicilio en {{ empresa.direccion }}{% endif %}

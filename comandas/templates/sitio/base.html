@@ -1,0 +1,71 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}ComandaBot{% endblock %}</title>
+  <meta name="description" content="{% block descripcion %}Bot de WhatsApp que toma los pedidos de tu local y los deja listos en tu cocina, con el total bien calculado.{% endblock %}">
+  <meta name="theme-color" content="#f4b400">
+  <meta name="facebook-domain-verification" content="p16qas4hmqpbmih4drsxdokrvntfn4" />
+  <meta property="og:title" content="ComandaBot: los pedidos de WhatsApp, directo a tu cocina">
+  <meta property="og:description" content="Un bot que atiende tu WhatsApp, toma el pedido completo y lo deja listo en una pantalla para tu cocina.">
+  <meta property="og:type" content="website">
+  {% if empresa.sitio_url %}<meta property="og:url" content="{{ empresa.sitio_url }}{{ request.path }}"><link rel="canonical" href="{{ empresa.sitio_url }}{{ request.path }}">{% endif %}
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4b400'/%3E%3Cpath d='M8 7h16a2 2 0 0 1 2 2v13l-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2 2V9a2 2 0 0 1 2-2z' fill='%231f2a44'/%3E%3Cpath d='M11 13h10M11 17h7' stroke='%23f4b400' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="{% static 'sitio/fuentes/bricolage.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'sitio/sitio.css' %}">
+</head>
+<body>
+  <a class="visualmente-oculto" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado {% block clase_encabezado %}{% endblock %}">
+    <div class="contenedor">
+      <a class="marca" href="{% url 'inicio' %}" aria-label="ComandaBot, inicio">
+        {% include "sitio/_logo.svg" %}
+        ComandaBot
+      </a>
+      <nav class="navegacion" aria-label="Principal">
+        <a class="ancla" href="{% url 'inicio' %}#como-funciona">Cómo funciona</a>
+        <a class="ancla" href="{% url 'inicio' %}#para-quien">Para quién</a>
+        <a class="ancla" href="{% url 'inicio' %}#preguntas">Preguntas</a>
+        <a class="ingresar" href="/panel/">Ingresar<span class="al-panel"> al panel</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">{% block contenido %}{% endblock %}</main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <div>
+        <a class="marca" href="{% url 'inicio' %}">{% include "sitio/_logo.svg" %} ComandaBot</a>
+        <address>
+          {% if empresa.nombre_legal %}{{ empresa.nombre_legal }}{% else %}<span class="falta">Falta EMPRESA_NOMBRE_LEGAL en .env</span>{% endif %}<br>
+          RUT {% if empresa.rut %}{{ empresa.rut }}{% else %}<span class="falta">Falta EMPRESA_RUT</span>{% endif %}<br>
+          {% if empresa.direccion %}{{ empresa.direccion }}<br>{% endif %}
+          {% if empresa.email %}<a href="mailto:{{ empresa.email }}">{{ empresa.email }}</a>{% else %}<span class="falta">Falta CONTACTO_EMAIL</span>{% endif %}
+          {% if empresa.telefono %}<br>WhatsApp <a href="{{ empresa.whatsapp_url }}">{{ empresa.telefono }}</a>{% endif %}
+        </address>
+      </div>
+      <nav aria-label="Legal">
+        <ul>
+          <li><a href="{% url 'privacidad' %}">Política de privacidad</a></li>
+          <li><a href="{% url 'terminos' %}">Términos del servicio</a></li>
+          <li><a href="{% url 'encargo' %}">Encargo de datos</a></li>
+          <li><a href="{% url 'cookies' %}">Política de cookies</a></li>
+          <li><a href="{% url 'privacidad' %}#eliminar-datos">Eliminar mis datos</a></li>
+          <li><a href="/panel/">Ingresar al panel</a></li>
+        </ul>
+      </nav>
+      <p class="derechos">© {% now "Y" %} ComandaBot. Hecho en Chile para locales de comida.</p>
+    </div>
+  </footer>
+
+  {% if empresa.whatsapp_url %}
+  <a class="whatsapp-flotante" href="{{ empresa.whatsapp_url }}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    {% include "sitio/_whatsapp.svg" %}
+  </a>
+  {% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

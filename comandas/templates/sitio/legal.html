@@ -1,0 +1,11 @@
+{% extends "sitio/base.html" %}
+{% block clase_encabezado %}encabezado-simple{% endblock %}
+{% block contenido %}
+<article class="legal">
+  <div class="contenedor">
+    <h1>{% block titulo_legal %}{% endblock %}</h1>
+    <p class="actualizado">Última actualización: {{ actualizado }}</p>
+    {% block texto %}{% endblock %}
+  </div>
+</article>
+{% endblock %}
