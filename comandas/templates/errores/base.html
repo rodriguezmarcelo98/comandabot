@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+{# Autocontenida a propósito: el 500 se renderiza sin contexto ni base de datos, así que no usa {% url %}, {% static %} ni procesadores de contexto. #}
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4b400">
+  <title>{% block titulo %}Error{% endblock %} · ComandaBot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f4b400'/%3E%3Cpath d='M8 7h16a2 2 0 0 1 2 2v13l-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2 2V9a2 2 0 0 1 2-2z' fill='%231f2a44'/%3E%3Cpath d='M11 13h10M11 17h7' stroke='%23f4b400' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    @font-face { font-family: "Bricolage"; src: url("/static/sitio/fuentes/bricolage.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+    @font-face { font-family: "Atkinson"; src: url("/static/sitio/fuentes/atkinson-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson"; src: url("/static/sitio/fuentes/atkinson-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Ticket"; src: url("/static/sitio/fuentes/plexmono-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+    :root { --tinta: #1f2a44; --tinta-suave: #4a5672; --mostaza: #f4b400; --azulejo: #e8eef6; --papel: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--azulejo); color: var(--tinta);
+           font: 18px/1.5 "Atkinson", system-ui, -apple-system, "Segoe UI", sans-serif; }
+    .ticket { width: 100%; max-width: 30rem; background: var(--papel); border-radius: 18px; padding: 32px 28px 28px; text-align: center;
+              box-shadow: 0 12px 40px rgba(31, 42, 68, .16); border-top: 10px solid var(--mostaza); }
+    .marca { display: inline-flex; align-items: center; gap: 10px; font: 800 1.35rem "Bricolage", "Arial Narrow", system-ui, sans-serif; color: var(--tinta); text-decoration: none; }
+    .marca svg { width: 34px; height: 34px; }
+    .codigo { margin: 22px 0 16px; font: 500 4.5rem/1 "Ticket", ui-monospace, "Courier New", monospace; letter-spacing: .04em; color: var(--tinta); }
+    .codigo span { background: var(--mostaza); padding: 0 .12em; border-radius: 6px; }
+    h1 { margin: 8px 0 10px; font: 800 1.7rem/1.2 "Bricolage", "Arial Narrow", system-ui, sans-serif; }
+    p { margin: 0 0 8px; color: var(--tinta-suave); }
+    .acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+    .boton { display: inline-block; padding: 12px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; border: 2px solid var(--tinta); color: var(--tinta); background: transparent; }
+    .boton.principal { background: var(--tinta); color: #fff; }
+    .boton:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+    .pie { margin-top: 22px; font-size: .9rem; }
+    .pie a { color: var(--tinta-suave); }
+  </style>
+</head>
+<body>
+  <main class="ticket">
+    <a class="marca" href="/panel/" aria-label="ComandaBot">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#f4b400"/><path d="M8 7h16a2 2 0 0 1 2 2v13l-2.5 2-2.5-2-2.5 2-2.5-2-2.5 2-2.5-2-2 2V9a2 2 0 0 1 2-2z" fill="#1f2a44"/><path d="M11 13h10M11 17h7" stroke="#f4b400" stroke-width="2" stroke-linecap="round"/></svg>
+      ComandaBot
+    </a>
+    <div class="codigo" aria-hidden="true"><span>{% block codigo %}{% endblock %}</span></div>
+    <h1>{% block encabezado %}{% endblock %}</h1>
+    {% block mensaje %}{% endblock %}
+    <div class="acciones">
+      {% block acciones %}
+      <a class="boton principal" href="/panel/">Ir al panel</a>
+      <a class="boton" href="https://comandabot.cl">Ir al inicio</a>
+      {% endblock %}
+    </div>
+    <p class="pie">¿Necesitas ayuda? Escríbenos a <a href="mailto:contacto@comandabot.cl">contacto@comandabot.cl</a></p>
+  </main>
+</body>
+</html>

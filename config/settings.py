@@ -27,9 +27,13 @@ def env_list(name, default=""):
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-insecure-change-me")
 DEBUG = env_bool("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,.ngrok-free.app,.trycloudflare.com")
+# El healthcheck de Railway llama con este Host (ver railway.json y comandas/errores.py: salud)
+if "healthcheck.railway.app" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("healthcheck.railway.app")
 CSRF_TRUSTED_ORIGINS = env_list(
     "DJANGO_CSRF_TRUSTED_ORIGINS", "https://*.ngrok-free.app,https://*.trycloudflare.com"
 )
+CSRF_FAILURE_VIEW = "comandas.errores.csrf_fallido"
 # Detrás de ngrok / cloudflared / un proxy con TLS
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:

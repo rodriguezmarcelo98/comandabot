@@ -1,0 +1,6 @@
+{% extends "errores/base.html" %}
+{% block titulo %}No tienes permiso para ver esto{% endblock %}
+{% block codigo %}403{% endblock %}
+{% block encabezado %}No tienes permiso para ver esto{% endblock %}
+{% block mensaje %}<p>{% if detalle %}{{ detalle }}{% else %}Tu usuario no tiene acceso a esta página.{% endif %}</p>{% endblock %}
+

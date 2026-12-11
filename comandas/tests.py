@@ -2773,3 +2773,47 @@ class RespaldosTests(TestCase):
         out = StringIO()
         call_command("respaldar_bd", "--si-toca", stdout=out)
         self.assertIn("desactivados", out.getvalue())
+
+
+class PaginasDeErrorTests(TestCase):
+    """Páginas de error con la marca, JSON en /api/ y healthcheck de Railway."""
+
+    def test_404_html_en_el_sitio_y_json_en_la_api(self):
+        r = self.client.get("/esta-ruta-no-existe/")
+        self.assertEqual(r.status_code, 404)
+        self.assertIn("No encontramos esa página", r.content.decode())
+        self.assertIn("noindex", r.content.decode())
+        r = self.client.get("/api/ruta-que-no-existe/")
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(r["Content-Type"], "application/json")
+        self.assertEqual(r.json(), {"detail": "No encontrado."})
+
+    def test_500_se_renderiza_sin_contexto_ni_base_de_datos(self):
+        from django.test import RequestFactory
+
+        from comandas import errores
+
+        r = errores.error_500(RequestFactory().get("/panel/"))
+        self.assertEqual(r.status_code, 500)
+        self.assertIn("Algo falló de nuestro lado", r.content.decode())
+        r = errores.error_500(RequestFactory().post("/webhooks/whatsapp/"))
+        self.assertEqual(r["Content-Type"], "application/json")
+
+    def test_400_y_403(self):
+        from django.test import RequestFactory
+
+        from comandas import errores
+
+        self.assertIn("No pudimos entender", errores.error_400(RequestFactory().get("/x/")).content.decode())
+        self.assertIn("No tienes permiso", errores.error_403(RequestFactory().get("/x/")).content.decode())
+
+    def test_csrf_fallido_muestra_la_pagina_de_seguridad(self):
+        from django.test import Client
+
+        r = Client(enforce_csrf_checks=True).post("/admin/login/", {"username": "a", "password": "b"})
+        self.assertEqual(r.status_code, 403)
+        self.assertIn("sesión de seguridad venció", r.content.decode())
+
+    def test_salud(self):
+        r = self.client.get("/salud/")
+        self.assertEqual((r.status_code, r.content), (200, b"ok"))

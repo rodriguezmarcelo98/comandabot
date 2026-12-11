@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { actualizarEstado, avisarPedido, leerToken, logout, mensajeDeError, obtenerTicket, obtenerUsuario } from './api'
 import Administracion from './components/Administracion'
+import AvisoConexion from './components/AvisoConexion'
 import Chats from './components/Chats'
 import ContadorUso from './components/ContadorUso'
 import ConfigProtegida from './components/config/ConfigProtegida'
@@ -298,14 +299,19 @@ export default function App() {
     return () => window.removeEventListener('comandabot:logout', salir)
   }, [])
 
-  if (!autenticado) return <Login onLogin={() => setAutenticado(true)} />
-
   return (
-    <Panel
-      onSalir={() => {
-        logout()
-        setAutenticado(false)
-      }}
-    />
+    <>
+      <AvisoConexion />
+      {autenticado ? (
+        <Panel
+          onSalir={() => {
+            logout()
+            setAutenticado(false)
+          }}
+        />
+      ) : (
+        <Login onLogin={() => setAutenticado(true)} />
+      )}
+    </>
   )
 }

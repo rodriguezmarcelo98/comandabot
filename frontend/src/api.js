@@ -47,9 +47,27 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Estado de la conexión con el servidor: lo usa el aviso de "Sin conexión" (components/AvisoConexion.jsx).
+// Sin respuesta (red caída, timeout) o 502/503/504 (el servidor se está reiniciando o actualizando) = sin conexión;
+// cualquier otra respuesta, incluso un 4xx, significa que el servidor contestó.
+let sinConexion = false
+export const hayConexion = () => !sinConexion
+const marcarConexion = (ok) => {
+  if (sinConexion === !ok) return
+  sinConexion = !ok
+  window.dispatchEvent(new CustomEvent('comandabot:conexion', { detail: { ok } }))
+}
+const ESTADOS_SERVIDOR_CAIDO = [502, 503, 504]
+
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    marcarConexion(true)
+    return res
+  },
   (error) => {
+    if (!axios.isCancel(error)) {
+      marcarConexion(Boolean(error.response) && !ESTADOS_SERVIDOR_CAIDO.includes(error.response.status))
+    }
     // Token vencido o revocado -> volver al login
     if (error.response?.status === 401) {
       guardarToken(null)
@@ -69,6 +87,8 @@ api.interceptors.response.use(
 export function mensajeDeError(error) {
   const data = error.response?.data
   if (!error.response) return 'Sin conexión con el servidor'
+  // El borde de Railway contesta 502/503/504 (con un JSON o HTML suyo) mientras la app se reinicia o se actualiza
+  if ([502, 503, 504].includes(error.response.status)) return 'El servidor se está actualizando. Espera unos segundos e inténtalo de nuevo.'
   // Página de error de Django (HTML con DEBUG, o el 500 genérico): mostrarla tal cual llena la pantalla
   if (typeof data === 'string' && /^\s*<(!doctype|html)/i.test(data))
     return `Error del servidor (${error.response.status}). Revisa la consola de Django para ver el detalle.`
