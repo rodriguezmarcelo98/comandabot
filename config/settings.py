@@ -36,6 +36,9 @@ CSRF_TRUSTED_ORIGINS = env_list(
 CSRF_FAILURE_VIEW = "comandas.errores.csrf_fallido"
 # Detrás de ngrok / cloudflared / un proxy con TLS
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# El popup de Meta (Conectar WhatsApp) le avisa a esta página con postMessage y por window.opener: con el valor por
+# defecto de Django ("same-origin") se corta ese vínculo y la conexión nunca termina. Sigue aislando de otras páginas.
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 if not DEBUG:
     # Producción (Railway): cookies solo por HTTPS. No se fuerza redirección aquí: la hace el borde de Railway.
     SESSION_COOKIE_SECURE = True
