@@ -1983,9 +1983,12 @@ class AdministracionTests(BaseTest):
         self.assertEqual(fila["modelos_sin_precio"], ["modelo-raro"])
         self.assertEqual((fila["mensajes_bot"], fila["mensajes_clientes"], fila["no_entregados"]), (1, 2, 1))
         self.assertEqual((fila["pedidos"], fila["ventas"]), (1, 8000))
+        self.assertEqual(fila["costo_ia_por_pedido_clp"], 550)  # $550 de IA entre 1 pedido (el cancelado no cuenta)
+        self.assertEqual(datos["totales"]["costo_ia_por_pedido_clp"], 550)
         self.assertEqual(datos["totales"]["consultas_ia"], 2)
         otro = next(f for f in datos["locales"] if f["id"] == self.otro.id)
         self.assertEqual((otro["mensajes_bot"], otro["costo_ia_clp"]), (0, 0))
+        self.assertIsNone(otro["costo_ia_por_pedido_clp"])  # sin pedidos no se divide
 
     def test_otro_mes_y_formato_invalido(self):
         cliente = Cliente.objects.create(local=self.local, telefono="569001")

@@ -125,6 +125,8 @@ def resumen(desde, hasta, hoy=None):
                 "costo_ia_clp": round(float(c.get("costo", 0)), 1),
                 "modelos_sin_precio": c.get("sin_precio", []),
                 "pedidos": p.get("pedidos", 0),
+                # Costo de IA del período repartido entre los pedidos del período (incluye las conversaciones sin pedido)
+                "costo_ia_por_pedido_clp": round(float(c.get("costo", 0)) / p["pedidos"], 1) if p.get("pedidos") else None,
                 "ventas": round(p.get("ventas") or 0),
                 "moneda": local.moneda,
             }
@@ -152,6 +154,7 @@ def resumen(desde, hasta, hoy=None):
             "respuestas_api": sumar("respuestas_api"),
             "no_entregados": sumar("no_entregados"),
             "pedidos": sumar("pedidos"),
+            "costo_ia_por_pedido_clp": round(sumar("costo_ia_clp") / sumar("pedidos"), 1) if sumar("pedidos") else None,
         },
         "locales": filas,
     }

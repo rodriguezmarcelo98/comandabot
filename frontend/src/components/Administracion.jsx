@@ -156,7 +156,9 @@ export default function Administracion({ onAbrirLocal }) {
             valor={pesos(t.costo_ia_clp)}
             detalle={
               t.costo_ia_por_mensaje_clp != null
-                ? `${fmt(t.consultas_ia)} consultas · ~$${t.costo_ia_por_mensaje_clp.toLocaleString('es-CL')} CLP cada una`
+                ? `${fmt(t.consultas_ia)} consultas · ~$${t.costo_ia_por_mensaje_clp.toLocaleString('es-CL')} CLP cada una${
+                    t.costo_ia_por_pedido_clp != null ? ` · ~$${t.costo_ia_por_pedido_clp.toLocaleString('es-CL')} CLP por pedido` : ''
+                  }`
                 : 'Sin consultas en el período'
             }
           />
@@ -232,6 +234,7 @@ export default function Administracion({ onAbrirLocal }) {
                       {pesos(f.costo_ia_clp)}
                       <span className="block text-xs font-normal text-slate-400">
                         {fmt(f.consultas_ia)} consulta{f.consultas_ia === 1 ? '' : 's'}
+                        {f.costo_ia_por_pedido_clp != null && ` · ~$${f.costo_ia_por_pedido_clp.toLocaleString('es-CL')} por pedido`}
                       </span>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3" title={`Bot:${fmt(f.respuestas_bot)} · Panel: ${fmt(f.respuestas_panel)} · Teléfono (no cuenta): ${fmt(f.respuestas_telefono)}`}>
