@@ -83,8 +83,6 @@ export default function ConectarWhatsApp({ local, onConectado }) {
   const [legal, setLegal] = useState(null) // documentos a aceptar antes de conectar (null = cargando)
   const sesion = useRef(null) // { evento, data } del postMessage de Meta
   const codigo = useRef(null)
-  const [diag, setDiag] = useState([]) // TEMPORAL (DIAG-CONECTAR): qué llega de Meta, visible en pantalla
-  const anotar = (t) => setDiag((d) => [...d.slice(-14), `${new Date().toLocaleTimeString('es-CL')} ${t}`])
   const { app_id: appId, config_id: configId } = configMeta()
 
   const terminar = async () => {
@@ -125,9 +123,6 @@ export default function ConectarWhatsApp({ local, onConectado }) {
 
   useEffect(() => {
     const alMensaje = (event) => {
-      if (event.origin.includes('facebook.com')) {
-        anotar(`msg ${event.origin}: ${(typeof event.data === 'string' ? event.data : JSON.stringify(event.data)).slice(0, 300)}`)
-      }
       if (!event.origin.endsWith('facebook.com')) return
       let datos
       try {
@@ -159,14 +154,11 @@ export default function ConectarWhatsApp({ local, onConectado }) {
     setResumen(null)
     codigo.current = null
     sesion.current = null
-    setDiag([])
-    anotar('abriendo popup')
     try {
       const FB = await cargarSdk(appId)
       setPaso('popup')
       FB.login(
         (response) => {
-          anotar(`FB.login respondió: status=${response?.status || '-'} code=${response?.authResponse?.code ? 'sí' : 'no'}`)
           if (response.authResponse?.code) {
             codigo.current = response.authResponse.code
             terminar()
@@ -268,12 +260,6 @@ export default function ConectarWhatsApp({ local, onConectado }) {
             {paso === 'popup' ? 'Sigue los pasos en la ventana de Meta…' : paso === 'guardando' ? 'Conectando…' : '📱 Conectar WhatsApp'}
           </button>
         </>
-      )}
-
-      {diag.length > 0 && (
-        <pre className="overflow-x-auto whitespace-pre-wrap rounded-2xl bg-slate-900 px-4 py-3 text-sm text-slate-100">
-          {'DIAGNÓSTICO (temporal)\n' + diag.join('\n')}
-        </pre>
       )}
 
       {paso === 'error' && mensaje && (

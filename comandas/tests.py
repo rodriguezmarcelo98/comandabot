@@ -1383,6 +1383,35 @@ class ColaTests(BaseTest):
         # Para el plan cuenta como UN mensaje atendido por el bot
         self.assertEqual(self.local.uso_del_ciclo()["mensajes_bot"], 1)
 
+    def post_con_hora(self, wamid, texto, escrito_en, telefono="5491155"):
+        payload = self.payload(wamid, texto, telefono)
+        payload["entry"][0]["changes"][0]["value"]["messages"][0]["timestamp"] = str(int(escrito_en.timestamp()))
+        return self.client.post("/webhooks/whatsapp/", json.dumps(payload), content_type="application/json")
+
+    @patch("comandas.services.GeminiOrderParser.interpretar", return_value=respuesta_ia(respuesta="ok"))
+    def test_mensaje_que_llega_con_atraso_se_guarda_sin_responder(self, interpretar):
+        # Meta entregó con minutos de atraso algo que el cliente escribió ANTES de la última respuesta del bot
+        self.post_con_hora("wamid.1", "hola", timezone.now())
+        self.assertEqual(interpretar.call_count, 1)
+        antes = timezone.now() - timezone.timedelta(minutes=4)
+        self.post_con_hora("wamid.2", "tarjeta", antes)
+        self.assertEqual(interpretar.call_count, 1)  # no pasó por la IA
+        self.assertEqual(self.entrantes(), ["hola", "tarjeta"])  # pero quedó en el chat
+        self.assertEqual(Mensaje.objects.filter(direccion="out").count(), 1)  # sin respuesta nueva
+
+    @patch("comandas.services.GeminiOrderParser.interpretar", return_value=respuesta_ia(respuesta="ok"))
+    def test_mensaje_escrito_mientras_el_bot_respondia_se_atiende(self, interpretar):
+        # Escrito pocos segundos antes de la respuesta (el cliente seguía tipeando): es normal y se responde
+        self.post_con_hora("wamid.1", "hola", timezone.now())
+        self.post_con_hora("wamid.2", "y una bebida", timezone.now() - timezone.timedelta(seconds=5))
+        self.assertEqual(interpretar.call_count, 2)
+
+    @patch("comandas.services.GeminiOrderParser.interpretar", return_value=respuesta_ia(respuesta="ok"))
+    def test_mensaje_sin_hora_de_meta_se_atiende(self, interpretar):
+        self.post("wamid.1", "hola")
+        self.post("wamid.2", "hola otra vez")
+        self.assertEqual(interpretar.call_count, 2)
+
     @patch("comandas.services.GeminiOrderParser.interpretar", return_value=respuesta_ia(respuesta="ok"))
     def test_otra_conversacion_no_espera(self, interpretar):
         TurnoConversacion.objects.create(local=self.local, contacto="5491155", ocupado_hasta=timezone.now() + timezone.timedelta(minutes=1))
@@ -2101,6 +2130,23 @@ class AgruparMensajesTests(BaseTest):
         self.encolar("sí", "pero agrégale otra muzza")
         cola.procesar_conversacion(self.local.id, "569001")
         self.assertFalse(Orden.objects.exists())
+
+    @patch("comandas.services.GeminiOrderParser.interpretar")
+    def test_confirmacion_descartada_no_dice_que_ya_se_prepara(self, interpretar):
+        # La IA toma "Con fir mo" por un sí y escribe un agradecimiento; el código lo descarta y no debe repetir ese texto
+        pedido = {"items": [{"producto_id": self.muzza.id, "cantidad": 1, "notas": ""}]}
+        interpretar.return_value = respuesta_ia(listo_para_confirmar=True, **pedido)
+        self.encolar("quiero una muzza")
+        cola.procesar_conversacion(self.local.id, "569001")
+        interpretar.return_value = respuesta_ia(
+            pedido_confirmado=True, respuesta="¡Muchas gracias por tu pedido! Ya lo estamos preparando.", **pedido
+        )
+        self.encolar("Con fir mo")
+        cola.procesar_conversacion(self.local.id, "569001")
+        self.assertFalse(Orden.objects.exists())
+        ultimo = Mensaje.objects.filter(direccion="out").order_by("-creado").first().texto
+        self.assertNotIn("preparando", ultimo)
+        self.assertIn("No me quedó claro", ultimo)
 
     @override_settings(WHATSAPP_PROCESAR_EN_SEGUNDO_PLANO=True, COLA_ESPERA_SEGUNDOS=4)
     def test_espera_mientras_el_cliente_sigue_escribiendo(self):

@@ -234,6 +234,10 @@ DOLAR_CLP = int(os.getenv("DOLAR_CLP", "950"))
 COLA_TURNO_SEGUNDOS = int(os.getenv("COLA_TURNO_SEGUNDOS", "120"))
 # Intentos por mensaje si el proceso falla o se interrumpe (p. ej. un reinicio mientras Gemini responde)
 COLA_MAX_INTENTOS = int(os.getenv("COLA_MAX_INTENTOS", "3"))
+# Meta a veces entrega un mensaje con minutos de atraso (con coexistencia se vio uno de ~4 min). Si el cliente lo escribió
+# hace más de esto ANTES de la última respuesta que le enviamos, es un mensaje viejo fuera de orden: se guarda en el chat
+# pero el bot no lo responde (respondería algo que ya se resolvió, ej. reabrir un pedido ya entregado)
+MENSAJE_VIEJO_SEGUNDOS = int(os.getenv("MENSAJE_VIEJO_SEGUNDOS", "90"))
 # Segundos que el bot espera desde el ÚLTIMO mensaje del cliente antes de responder: si escribe varios
 # seguidos ("emm", "nose", "transferencia"), se responden juntos (una consulta a la IA, una respuesta)
 COLA_ESPERA_SEGUNDOS = float(os.getenv("COLA_ESPERA_SEGUNDOS", "4"))

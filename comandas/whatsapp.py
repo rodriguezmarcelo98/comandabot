@@ -33,6 +33,7 @@ class MensajeEntrante:
     media_id: str | None = None
     mime_type: str = ""
     user_id: str = ""  # BSUID de Meta: identifica al cliente aunque no venga su número
+    enviado_en: int = 0  # hora en que el cliente lo escribió (segundos Unix, según Meta); 0 = no vino
 
     @property
     def contacto(self):
@@ -76,6 +77,13 @@ def verificar_firma(body: bytes, header: str | None) -> bool:
     return hmac.compare_digest(esperado, header.removeprefix("sha256="))
 
 
+def _segundos(valor) -> int:
+    try:
+        return int(valor)
+    except (TypeError, ValueError):
+        return 0
+
+
 def extraer_mensajes(payload: dict) -> list[MensajeEntrante]:
     """
     Extrae los mensajes de clientes de un webhook de WhatsApp.
@@ -112,6 +120,7 @@ def extraer_mensajes(payload: dict) -> list[MensajeEntrante]:
                         media_id=media.get("id"),
                         mime_type=media.get("mime_type", ""),
                         user_id=msg.get("from_user_id") or contacto.get("user_id", ""),
+                        enviado_en=_segundos(msg.get("timestamp")),
                     )
                 )
     return mensajes

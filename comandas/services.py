@@ -923,6 +923,12 @@ def formatear_menu(local):
     return "\n".join(lineas)
 
 
+TEXTO_CONFIRMACION_NO_CLARA = (
+    "No me quedó claro si confirmas 🙂. Si todo está bien, responde *sí* para confirmar el pedido; "
+    "si quieres cambiar algo, dime qué."
+)
+
+
 def formatear_resumen(local, pedido, nombre=""):
     saludo = f"¡Perfecto{', ' + nombre if nombre else ''}! Este es el resumen de tu pedido:"
     detalle = _lineas_detalle(
@@ -1260,11 +1266,13 @@ def _procesar_mensaje_entrante(
 
     resultado_imagenes = []
     respuesta_de_codigo = True
+    confirmacion_descartada = False
     if ia["pedido_confirmado"] and not es_confirmacion(texto or ia.get("transcripcion")):
         # La IA a veces toma como "sí" una respuesta que no lo es ("sin mensaje", "y que sea de chocolate"):
         # sin un sí claro no se crea el pedido; se reenvía el resumen (actualizado) para que lo confirme
         logger.info("Confirmación descartada por no ser un sí claro: %r", texto)
         ia = {**ia, "pedido_confirmado": False, "listo_para_confirmar": True}
+        confirmacion_descartada = True
     if ia["pedido_confirmado"] or ia["listo_para_confirmar"]:
         # La IA solo interpreta; montos, validaciones y textos con precios los genera el backend
         pedido, error = calcular_pedido(local, ia)
@@ -1276,7 +1284,11 @@ def _procesar_mensaje_entrante(
         else:
             respuesta = formatear_resumen(local, pedido, ia["cliente_nombre"])
             # Resumen idéntico al último enviado = el cliente solo preguntó o comentó algo: responde la IA
-            if _ultimo_mensaje_bot(local, cliente) == respuesta and ia["respuesta"]:
+            if confirmacion_descartada and _ultimo_mensaje_bot(local, cliente) == respuesta:
+                # El texto de la IA se escribió creyendo que el cliente había confirmado ("ya lo estamos
+                # preparando"): no se usa. Lo que se afirma sobre el pedido lo decide el código
+                respuesta = TEXTO_CONFIRMACION_NO_CLARA
+            elif _ultimo_mensaje_bot(local, cliente) == respuesta and ia["respuesta"]:
                 # La pregunta de confirmación la pone el sistema: se quita si la IA ya la escribió
                 propia = re.sub(r"\s*¿[^¿?]*confirm[^¿?]*\?\s*$", "", ia["respuesta"], flags=re.IGNORECASE).strip()
                 respuesta = f"{propia or ia['respuesta']}\n\n¿Confirmas el pedido? Responde *sí* para confirmar."

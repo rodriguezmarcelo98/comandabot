@@ -19,7 +19,8 @@ import threading
 import time
 import uuid
 from dataclasses import asdict
-from datetime import timedelta
+from datetime import datetime, timedelta
+from datetime import timezone as dt_timezone
 
 from django import db
 from django.conf import settings
@@ -295,6 +296,9 @@ def _procesar_whatsapp(entrada, previas=()):
     mensaje = whatsapp.MensajeEntrante(**entrada.datos)
     previos = [(e.datos.get("texto") or "", e.wamid) for e in previas]
 
+    if _llego_fuera_de_orden(local, mensaje):
+        return _guardar_sin_responder(local, mensaje)
+
     if not mensaje.soportado:
         return _responder_sin_ia(local, mensaje, TEXTO_NO_SOPORTADO.get(mensaje.tipo, f"({mensaje.tipo})"), RESPUESTA_NO_SOPORTADO)
 
@@ -328,6 +332,35 @@ def _procesar_whatsapp(entrada, previas=()):
     if resultado.respuesta:
         _anotar_envio(resultado.registro_respuesta, whatsapp.enviar_texto(local, destino, resultado.respuesta))
     return _resumen(resultado)
+
+
+def _llego_fuera_de_orden(local, mensaje):
+    """
+    Texto que el cliente escribió bastante ANTES de la última respuesta que le enviamos (del bot o del local) y que
+    recién nos llegó: Meta lo entregó con atraso. Un mensaje normal siempre es posterior a nuestra última respuesta.
+    """
+    if not mensaje.enviado_en or mensaje.tipo != "text":
+        return False
+    cliente = obtener_cliente(local, mensaje.telefono, mensaje.user_id, mensaje.nombre_perfil)
+    ultima = Mensaje.objects.filter(cliente=cliente, direccion=Mensaje.Direccion.SALIENTE).order_by("-creado").first()
+    if ultima is None:
+        return False
+    escrito = datetime.fromtimestamp(mensaje.enviado_en, tz=dt_timezone.utc)
+    return (ultima.creado - escrito).total_seconds() > settings.MENSAJE_VIEJO_SEGUNDOS
+
+
+def _guardar_sin_responder(local, mensaje):
+    """Deja el mensaje atrasado en el chat para que el local lo vea, sin pasar por la IA ni responderlo."""
+    cliente = obtener_cliente(local, mensaje.telefono, mensaje.user_id, mensaje.nombre_perfil)
+    logger.warning("Mensaje %s llegó con atraso (escrito a las %s): se guarda sin responder", mensaje.wamid, mensaje.enviado_en)
+    try:
+        with transaction.atomic():
+            Mensaje.objects.create(
+                local=local, cliente=cliente, direccion=Mensaje.Direccion.ENTRANTE, texto=mensaje.texto or "", wamid=mensaje.wamid
+            )
+    except IntegrityError:
+        return {"respuesta": None, "duplicado": True}
+    return {"respuesta": None, "fuera_de_orden": True}
 
 
 # Cómo se ve en el chat un mensaje que el bot no puede leer
