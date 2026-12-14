@@ -11,7 +11,7 @@ class ProductoInline(admin.TabularInline):
 
 @admin.register(Local)
 class LocalAdmin(admin.ModelAdmin):
-    list_display = ["nombre", "plan", "inicio_servicio", "whatsapp_numero", "whatsapp_phone_number_id", "activo"]
+    list_display = ["nombre", "plan", "inicio_servicio", "pagado_hasta", "whatsapp_numero", "whatsapp_phone_number_id", "activo"]
     list_filter = ["plan", "activo"]
     prepopulated_fields = {"slug": ["nombre"]}
     filter_horizontal = ["usuarios"]

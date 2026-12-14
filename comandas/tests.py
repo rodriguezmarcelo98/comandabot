@@ -2967,3 +2967,29 @@ class EnlacesAlInicioTests(TestCase):
         html = self.client.get("/terminos/").content.decode()
         self.assertIn('href="/#para-quien"', html)
         self.assertNotIn("comandabot.cl/#", html)
+
+
+class PagoDelLocalTests(BaseTest):
+    """Administración marca vencido al local cuya fecha `pagado_hasta` ya pasó (solo avisa, no corta el bot)."""
+
+    def test_pago_al_dia_vencido_y_sin_fecha(self):
+        from datetime import date, timedelta
+
+        hoy = date.today()
+        self.local.pagado_hasta = hoy - timedelta(days=3)
+        self.local.save()
+        self.otro.pagado_hasta = hoy + timedelta(days=5)
+        self.otro.save()
+        user = User.objects.create_user("adm", password="x", is_superuser=True)
+        api = APIClient()
+        api.force_authenticate(user)
+        datos = api.get("/api/admin/resumen/").json()
+        fila = next(f for f in datos["locales"] if f["id"] == self.local.id)
+        self.assertEqual((fila["dias_pago"], fila["pago_vencido"]), (-3, True))
+        al_dia = next(f for f in datos["locales"] if f["id"] == self.otro.id)
+        self.assertEqual((al_dia["dias_pago"], al_dia["pago_vencido"]), (5, False))
+        self.assertEqual(datos["totales"]["pagos_vencidos"], 1)
+        sin = [f for f in datos["locales"] if f["pagado_hasta"] is None]
+        self.assertEqual(datos["totales"]["sin_fecha_de_pago"], len([f for f in sin if f["activo"]]))
+        # El bot sigue funcionando aunque esté vencido
+        self.assertTrue(Local.objects.get(pk=self.local.pk).bot_activo)

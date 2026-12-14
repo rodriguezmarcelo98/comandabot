@@ -20,6 +20,7 @@ const COLUMNAS = [
   { id: 'plan', titulo: 'Plan', texto: true },
   { id: 'uso_pct', titulo: 'Uso del ciclo' },
   { id: 'dias_para_renovar', titulo: 'Renueva' },
+  { id: 'dias_pago', titulo: 'Pagado hasta' },
   { id: 'costo_ia_clp', titulo: 'Costo IA' },
   { id: 'respuestas_api', titulo: 'Resp. por API (Meta)' },
   { id: 'no_entregados', titulo: 'No entregados' },
@@ -79,7 +80,7 @@ export default function Administracion({ onAbrirLocal }) {
   const filas = useMemo(() => {
     if (!datos) return []
     const col = COLUMNAS.find((c) => c.id === orden.col)
-    const valor = (f) => (orden.col === 'plan' ? f.tope_plan : f[orden.col])
+    const valor = (f) => (orden.col === 'plan' ? f.tope_plan : f[orden.col] ?? 99999)
     return [...datos.locales].sort((a, b) => {
       const r = col.texto && orden.col !== 'plan' ? String(valor(a)).localeCompare(String(valor(b)), 'es') : valor(a) - valor(b)
       return orden.desc ? -r : r
@@ -139,7 +140,7 @@ export default function Administracion({ onAbrirLocal }) {
       {error && <p className="rounded-xl bg-rose-100 px-4 py-3 font-semibold text-rose-800">⚠️ {error}</p>}
 
       {t && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           <Tarjeta
             titulo="Locales activos"
             valor={fmt(t.locales_activos)}
@@ -149,6 +150,12 @@ export default function Administracion({ onAbrirLocal }) {
                 : 'Ninguno cerca del tope de su plan'
             }
             alerta={t.cerca_del_tope + t.sobre_el_tope > 0}
+          />
+          <Tarjeta
+            titulo="Pagos"
+            valor={t.pagos_vencidos > 0 ? `${t.pagos_vencidos} vencido${t.pagos_vencidos === 1 ? '' : 's'}` : 'Al día'}
+            detalle={t.sin_fecha_de_pago > 0 ? `${t.sin_fecha_de_pago} local(es) sin fecha de pago` : 'Todos con fecha de pago'}
+            alerta={t.pagos_vencidos > 0}
           />
           <Tarjeta titulo="Mensajes atendidos por el bot" valor={fmt(t.mensajes_bot)} detalle={`${fmt(t.pedidos)} pedidos en el período`} />
           <Tarjeta
@@ -229,6 +236,14 @@ export default function Administracion({ onAbrirLocal }) {
                       <span className="block text-xs font-normal text-slate-400">
                         {f.dias_para_renovar === 0 ? 'hoy' : f.dias_para_renovar === 1 ? 'mañana' : `en ${f.dias_para_renovar} días`}
                       </span>
+                    </td>
+                    <td className={`whitespace-nowrap px-4 py-3 ${f.activo && f.pago_vencido ? 'font-bold text-rose-700' : ''}`}>
+                      {f.pagado_hasta ? fechaCorta(f.pagado_hasta) : 'Sin fecha'}
+                      {f.pagado_hasta && (
+                        <span className="block text-xs font-normal text-slate-400">
+                          {f.dias_pago < 0 ? `vencido hace ${-f.dias_pago} día${f.dias_pago === -1 ? '' : 's'}` : f.dias_pago === 0 ? 'vence hoy' : `en ${f.dias_pago} días`}
+                        </span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 font-bold">
                       {pesos(f.costo_ia_clp)}

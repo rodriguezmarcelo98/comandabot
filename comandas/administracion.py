@@ -108,6 +108,10 @@ def resumen(desde, hasta, hoy=None):
                 "ciclo_desde": ciclo["desde"],
                 "renovacion": ciclo["renovacion"],
                 "dias_para_renovar": (renovacion - hoy).days,
+                # Pago: lo registra ComandaBot a mano (Local.pagado_hasta). Negativo en dias_pago = vencido.
+                "pagado_hasta": local.pagado_hasta.isoformat() if local.pagado_hasta else None,
+                "dias_pago": (local.pagado_hasta - hoy).days if local.pagado_hasta else None,
+                "pago_vencido": bool(local.pagado_hasta and local.pagado_hasta < hoy),
                 "mensajes_bot_ciclo": ciclo["mensajes_bot"],
                 "uso_pct": round(ciclo["mensajes_bot"] * 100 / tope) if tope else 0,
                 # Período elegido
@@ -142,6 +146,8 @@ def resumen(desde, hasta, hoy=None):
             "locales_activos": len(activos),
             "cerca_del_tope": sum(80 <= f["uso_pct"] < 100 for f in activos),
             "sobre_el_tope": sum(f["uso_pct"] >= 100 for f in activos),
+            "pagos_vencidos": sum(f["pago_vencido"] for f in activos),
+            "sin_fecha_de_pago": sum(f["pagado_hasta"] is None for f in activos),
             "renuevan_pronto": sorted(
                 [{"id": f["id"], "nombre": f["nombre"], "renovacion": f["renovacion"]}
                  for f in activos if f["dias_para_renovar"] <= DIAS_AVISO_RENOVACION],

@@ -117,6 +117,11 @@ class Local(TimeStampedModel):
     activo = models.BooleanField(default=True)
     # Día en que empezó a pagar: cada local se renueva ese mismo día de cada mes (ver ciclo())
     inicio_servicio = models.DateField(default=timezone_localdate, help_text="Se renueva este mismo día de cada mes.")
+    # Hasta cuándo está pagado (o en prueba gratis). Lo llena ComandaBot a mano: al crear el local = fin de la prueba;
+    # cada vez que pagan = fecha del próximo cobro. Solo avisa en Administración; NO corta el bot.
+    pagado_hasta = models.DateField(
+        null=True, blank=True, help_text="Hasta cuándo está pagado o en prueba. Pasada esta fecha, Administración lo marca vencido."
+    )
     # Lo cambia ComandaBot (admin), no el dueño desde el panel
     plan = models.CharField(
         max_length=12, choices=[(k, v["nombre"]) for k, v in PLANES.items()], default="unico"
