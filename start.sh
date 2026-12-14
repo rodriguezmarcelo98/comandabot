@@ -6,9 +6,6 @@ python manage.py collectstatic --noinput
 # Crea el superusuario la primera vez si hay DJANGO_SUPERUSER_USERNAME/PASSWORD/EMAIL (si ya existe, no hace nada)
 if [ -n "$DJANGO_SUPERUSER_USERNAME" ]; then python manage.py createsuperuser --noinput || true; fi
 
-# TEMPORAL (PRUEBA-COEXISTENCIA): crea el local de prueba si CREAR_LOCAL_PRUEBA=1 (idempotente). Borrar al terminar.
-if [ "$CREAR_LOCAL_PRUEBA" = "1" ]; then python manage.py crear_local_prueba || true; fi
-
 # Worker de la cola: si termina o se cae, se vuelve a levantar (Railway solo vigila el proceso principal)
 (
   while true; do
