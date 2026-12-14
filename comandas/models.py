@@ -81,26 +81,15 @@ def reglas_por_defecto():
     return REGLAS_POR_DEFECTO
 
 
-# Planes de ComandaBot: todos con las mismas funciones; cambia cuántos mensajes de clientes incluye al mes.
-# PROVISORIOS: nombres, topes y textos genéricos hasta definir los planes comerciales (precio=None = "por definir")
+# Plan único de ComandaBot (decidido 2026-12-14): $44.900 al mes por local, sin importar su tamaño.
+# `mensajes_mes` es un tope de uso justo BLANDO: el panel lo muestra y Administración avisa, pero el bot NO se corta.
+# Un local que lo pasa se conversa a mano (plan aparte o cobro extra).
 PLANES = {
-    "basico": {
-        "nombre": "Básico",
-        "mensajes_mes": 750,
-        "precio": None,
-        "descripcion": "Para locales que atienden solos y reciben pocos pedidos al día.",
-    },
-    "estandar": {
-        "nombre": "Estándar",
-        "mensajes_mes": 2000,
-        "precio": None,
-        "descripcion": "Para locales con movimiento todos los días.",
-    },
-    "pro": {
-        "nombre": "Pro",
-        "mensajes_mes": 5000,
-        "precio": None,
-        "descripcion": "Para locales que no dan abasto en la hora punta.",
+    "unico": {
+        "nombre": "ComandaBot",
+        "mensajes_mes": 3000,
+        "precio": 44900,
+        "descripcion": "Todas las funciones, hasta unos 330 pedidos al mes. Si lo pasas, conversamos un plan a tu medida.",
     },
 }
 # Respuestas por la API que Meta no cobra cada mes, por número (desde 2026-10-01)
@@ -130,7 +119,7 @@ class Local(TimeStampedModel):
     inicio_servicio = models.DateField(default=timezone_localdate, help_text="Se renueva este mismo día de cada mes.")
     # Lo cambia ComandaBot (admin), no el dueño desde el panel
     plan = models.CharField(
-        max_length=12, choices=[(k, v["nombre"]) for k, v in PLANES.items()], default="basico"
+        max_length=12, choices=[(k, v["nombre"]) for k, v in PLANES.items()], default="unico"
     )
 
     # Identificación del número en WhatsApp Cloud API.

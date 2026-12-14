@@ -14,7 +14,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from . import cola
-from .models import Cliente, Comprobante, ConsumoIA, EntradaCola, Local, Mensaje, Orden, Producto, TurnoConversacion, formatear_precio
+from .models import PLANES, Cliente, Comprobante, ConsumoIA, EntradaCola, Local, Mensaje, Orden, Producto, TurnoConversacion, formatear_precio
 from .services import RESPUESTA_ERROR_IA, GeminiError, GeminiOrderParser, procesar_mensaje_entrante
 from .whatsapp import Adjunto, normalizar_destinatario
 
@@ -1688,20 +1688,18 @@ class UsoDelMesTests(BaseTest):
         uso = self.local.uso_del_ciclo()
         self.assertEqual((uso["mensajes_clientes"], uso["respuestas_api"]), (3, 2))
         self.assertEqual((uso["respuestas_bot"], uso["respuestas_panel"], uso["respuestas_telefono"]), (1, 1, 1))
-        self.assertEqual([p["id"] for p in uso["planes"]], ["basico", "estandar", "pro"])
-        self.assertEqual((uso["plan"], uso["tope_plan"], uso["gratis_meta"]), ("basico", 750, 1000))
+        self.assertEqual([p["id"] for p in uso["planes"]], ["unico"])
+        self.assertEqual((uso["plan"], uso["tope_plan"], uso["gratis_meta"]), ("unico", 3000, 1000))
 
-    def test_el_tope_cambia_con_el_plan(self):
-        self.local.plan = "pro"
-        self.local.save()
-        self.assertEqual(self.local.uso_del_ciclo()["tope_plan"], 5000)
+    def test_plan_unico_con_precio(self):
+        self.assertEqual(PLANES["unico"]["precio"], 44900)
 
     def test_endpoint_solo_para_usuarios_del_local(self):
         dueno = User.objects.create_user("dueno", password="x")
         dueno.locales.add(self.local)
         api = APIClient()
         api.force_authenticate(dueno)
-        self.assertEqual(api.get(f"/api/locales/{self.local.id}/uso/").json()["plan_nombre"], "Básico")
+        self.assertEqual(api.get(f"/api/locales/{self.local.id}/uso/").json()["plan_nombre"], "ComandaBot")
         self.assertEqual(api.get(f"/api/locales/{self.otro.id}/uso/").status_code, 404)
 
 

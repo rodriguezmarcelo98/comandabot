@@ -165,9 +165,9 @@ export default function DetallePlan({ uso, nombreLocal, onCerrar }) {
           </Medidor>
 
           <section>
-            <h4 className="text-lg font-bold">Planes</h4>
-            <p className="text-sm text-slate-500">Todos incluyen las mismas funciones; cambia cuántos mensajes atiende el bot cada mes.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <h4 className="text-lg font-bold">Tu plan</h4>
+            <p className="text-sm text-slate-500">Incluye todas las funciones. El tope de mensajes es de uso justo: el bot no se detiene si lo pasas.</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {uso.planes.map((p) => {
                 const actual = p.id === uso.plan
                 const enlace = enlaceCambio(nombreLocal, p)
