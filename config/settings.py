@@ -195,6 +195,8 @@ SOPORTE_TELEFONO = os.getenv("SOPORTE_TELEFONO", "").strip()
 # --- Sitio público (portada y páginas legales) ----------------------------------
 # Deben coincidir EXACTAMENTE con los documentos del SII: Meta los compara al verificar la empresa
 EMPRESA_NOMBRE_LEGAL = os.getenv("EMPRESA_NOMBRE_LEGAL", "").strip()
+# Nombre de fantasía para el pie de página; la razón social completa va en los textos legales
+EMPRESA_NOMBRE_FANTASIA = os.getenv("EMPRESA_NOMBRE_FANTASIA", "").strip()
 EMPRESA_RUT = os.getenv("EMPRESA_RUT", "").strip()
 EMPRESA_DIRECCION = os.getenv("EMPRESA_DIRECCION", "").strip()
 CONTACTO_EMAIL = os.getenv("CONTACTO_EMAIL", "").strip()

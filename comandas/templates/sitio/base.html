@@ -40,7 +40,7 @@
       <div>
         <a class="marca" href="{{ portada_url }}{% url 'inicio' %}">{% include "sitio/_logo.svg" %} ComandaBot</a>
         <address>
-          {% if empresa.nombre_legal %}{{ empresa.nombre_legal }}{% else %}<span class="falta">Falta EMPRESA_NOMBRE_LEGAL en .env</span>{% endif %}<br>
+          {% if empresa.nombre_fantasia %}{{ empresa.nombre_fantasia }}{% elif empresa.nombre_legal %}{{ empresa.nombre_legal }}{% else %}<span class="falta">Falta EMPRESA_NOMBRE_LEGAL en .env</span>{% endif %}<br>
           RUT {% if empresa.rut %}{{ empresa.rut }}{% else %}<span class="falta">Falta EMPRESA_RUT</span>{% endif %}<br>
           {% if empresa.direccion %}{{ empresa.direccion }}<br>{% endif %}
           {% if empresa.email %}<a href="mailto:{{ empresa.email }}">{{ empresa.email }}</a>{% else %}<span class="falta">Falta CONTACTO_EMAIL</span>{% endif %}

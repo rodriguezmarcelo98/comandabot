@@ -1279,7 +1279,7 @@ class HoraEntregaTests(BaseTest):
 
 
 class SitioPublicoTests(TestCase):
-    @override_settings(SOPORTE_TELEFONO="+56 9 1111 2222", EMPRESA_NOMBRE_LEGAL="Juan Pérez", EMPRESA_RUT="11.111.111-1", CONTACTO_EMAIL="hola@x.cl")
+    @override_settings(SOPORTE_TELEFONO="+56 9 1111 2222", EMPRESA_NOMBRE_LEGAL="Juan Pérez", EMPRESA_NOMBRE_FANTASIA="", EMPRESA_RUT="11.111.111-1", CONTACTO_EMAIL="hola@x.cl")
     def test_paginas_publicas_cargan_con_los_datos_de_la_empresa(self):
         for url in ("/", "/privacidad/", "/terminos/", "/cookies/"):
             r = self.client.get(url)
@@ -1289,7 +1289,14 @@ class SitioPublicoTests(TestCase):
             self.assertContains(r, "https://wa.me/56911112222?text=")
         self.assertContains(self.client.get("/privacidad/"), 'id="eliminar-datos"')
 
-    @override_settings(EMPRESA_NOMBRE_LEGAL="", SOPORTE_TELEFONO="")
+    @override_settings(EMPRESA_NOMBRE_LEGAL="Juan Pérez E.I.R.L.", EMPRESA_NOMBRE_FANTASIA="Fantasía E.I.R.L.")
+    def test_pie_con_nombre_de_fantasia_y_razon_social_en_los_legales(self):
+        portada = self.client.get("/")
+        self.assertContains(portada, "Fantasía E.I.R.L.")
+        self.assertNotContains(portada, "Juan Pérez")
+        self.assertContains(self.client.get("/terminos/"), "Juan Pérez E.I.R.L.")
+
+    @override_settings(EMPRESA_NOMBRE_LEGAL="", EMPRESA_NOMBRE_FANTASIA="", SOPORTE_TELEFONO="")
     def test_si_faltan_datos_se_marcan_y_no_hay_boton_de_whatsapp(self):
         r = self.client.get("/")
         self.assertContains(r, "Falta EMPRESA_NOMBRE_LEGAL")

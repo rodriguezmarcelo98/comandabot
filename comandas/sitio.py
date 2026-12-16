@@ -20,6 +20,7 @@ def datos_empresa(request):
     return {
         "empresa": {
             "nombre_legal": settings.EMPRESA_NOMBRE_LEGAL,
+            "nombre_fantasia": settings.EMPRESA_NOMBRE_FANTASIA,
             "rut": settings.EMPRESA_RUT,
             "direccion": settings.EMPRESA_DIRECCION,
             "email": settings.CONTACTO_EMAIL,
