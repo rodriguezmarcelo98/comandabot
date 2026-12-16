@@ -4,12 +4,13 @@ import TarjetaPedido from './TarjetaPedido'
 
 // Mismo color que la etiqueta de cada tarjeta (TarjetaPedido): violeta = retiro, azul = delivery
 const COLUMNAS = [
-  { tipo: 'retiro', titulo: '🏪 Para retirar', vacio: 'Nada para retirar', color: 'text-violet-800', chip: 'bg-violet-600' },
-  { tipo: 'delivery', titulo: '🛵 Delivery', vacio: 'Nada para enviar', color: 'text-sky-800', chip: 'bg-sky-600' },
+  { tipo: 'retiro', titulo: '🏪 Para retirar', color: 'text-violet-800', chip: 'bg-violet-600' },
+  { tipo: 'delivery', titulo: '🛵 Delivery', color: 'text-sky-800', chip: 'bg-sky-600' },
 ]
 
 /**
- * Tablero de pedidos pendientes, en dos columnas según el tipo de entrega.
+ * Tablero de pedidos pendientes, agrupados según el tipo de entrega. Solo aparece el grupo que tiene pedidos
+ * (un local sin delivery no ve esa columna); con los dos, van lado a lado.
  * Los datos llegan por props desde usePedidosActivos (polling en App), así la
  * campana sigue funcionando aunque se esté mirando otra vista.
  */
@@ -20,6 +21,10 @@ export default function PedidosActivos({ pedidos, cargando, error, destacados, m
     const t = setInterval(() => setAhora(Date.now()), 30_000)
     return () => clearInterval(t)
   }, [])
+
+  const columnas = COLUMNAS.map((col) => ({ ...col, pedidos: pedidos.filter((p) => p.tipo_entrega === col.tipo) }))
+    .filter((col) => col.pedidos.length > 0)
+  const dos = columnas.length > 1
 
   if (cargando) {
     return <p className="p-10 text-center text-2xl text-slate-400">Cargando pedidos…</p>
@@ -40,22 +45,15 @@ export default function PedidosActivos({ pedidos, cargando, error, destacados, m
           <p className="mt-2 text-xl text-slate-500">Los pedidos nuevos aparecen solos y suena la campana.</p>
         </div>
       ) : (
-        <div className="grid gap-6 xl:grid-cols-2">
-          {COLUMNAS.map((col) => {
-            const deColumna = pedidos.filter((p) => p.tipo_entrega === col.tipo)
-            return (
+        <div className={`grid gap-6 ${dos ? 'xl:grid-cols-2' : ''}`}>
+          {columnas.map((col) => (
               <section key={col.tipo} className="min-w-0">
                 <h2 className={`mb-3 flex items-center gap-3 text-2xl font-black ${col.color}`}>
                   {col.titulo}
-                  <span className={`rounded-full px-3 py-0.5 text-lg text-white ${col.chip}`}>{deColumna.length}</span>
+                  <span className={`rounded-full px-3 py-0.5 text-lg text-white ${col.chip}`}>{col.pedidos.length}</span>
                 </h2>
-                {deColumna.length === 0 ? (
-                  <p className="rounded-2xl bg-white/60 px-5 py-8 text-center text-xl text-slate-400 ring-1 ring-slate-200">
-                    {col.vacio}
-                  </p>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-                    {deColumna.map((pedido) => (
+                <div className={`grid gap-4 sm:grid-cols-2 ${dos ? 'xl:grid-cols-1 2xl:grid-cols-2' : 'xl:grid-cols-3 2xl:grid-cols-4'}`}>
+                    {col.pedidos.map((pedido) => (
                       <TarjetaPedido
                         key={pedido.id}
                         pedido={pedido}
@@ -68,11 +66,9 @@ export default function PedidosActivos({ pedidos, cargando, error, destacados, m
                         onAbrirChat={onAbrirChat}
                       />
                     ))}
-                  </div>
-                )}
+                </div>
               </section>
-            )
-          })}
+          ))}
         </div>
       )}
     </div>
