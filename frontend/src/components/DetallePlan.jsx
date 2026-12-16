@@ -178,7 +178,7 @@ export default function DetallePlan({ uso, nombreLocal, onCerrar }) {
                   >
                     <p className="text-xl font-black">{p.nombre}</p>
                     <p className="text-lg font-bold">hasta {fmt(p.mensajes_mes)} mensajes</p>
-                    <p className="text-sm text-slate-500">{fmtPrecio(p.precio)}</p>
+                    <p className="text-sm text-slate-500">{fmtPrecio(p.precio)} al mes, IVA incluido</p>
                     <p className="mt-2 flex-1 text-sm text-slate-600">{p.descripcion}</p>
                     {actual ? (
                       <span className="mt-3 rounded-xl bg-emerald-600 px-3 py-2 text-center font-bold text-white">Tu plan actual</span>

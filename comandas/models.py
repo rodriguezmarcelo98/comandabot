@@ -81,14 +81,14 @@ def reglas_por_defecto():
     return REGLAS_POR_DEFECTO
 
 
-# Plan único de ComandaBot (decidido 2026-12-14): $44.900 al mes por local, sin importar su tamaño.
+# Plan único de ComandaBot (decidido 2026-12-14): $44.990 al mes (IVA incluido) por local, sin importar su tamaño.
 # `mensajes_mes` es un tope de uso justo BLANDO: el panel lo muestra y Administración avisa, pero el bot NO se corta.
 # Un local que lo pasa se conversa a mano (plan aparte o cobro extra).
 PLANES = {
     "unico": {
         "nombre": "ComandaBot",
         "mensajes_mes": 3000,
-        "precio": 44900,
+        "precio": 44990,
         "descripcion": "Todas las funciones, hasta unos 330 pedidos al mes. Si lo pasas, conversamos un plan a tu medida.",
     },
 }

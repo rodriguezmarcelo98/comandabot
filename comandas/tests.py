@@ -1692,7 +1692,7 @@ class UsoDelMesTests(BaseTest):
         self.assertEqual((uso["plan"], uso["tope_plan"], uso["gratis_meta"]), ("unico", 3000, 1000))
 
     def test_plan_unico_con_precio(self):
-        self.assertEqual(PLANES["unico"]["precio"], 44900)
+        self.assertEqual(PLANES["unico"]["precio"], 44990)
 
     def test_endpoint_solo_para_usuarios_del_local(self):
         dueno = User.objects.create_user("dueno", password="x")
@@ -2712,7 +2712,7 @@ class AceptacionLegalTests(BaseTest):
         for ruta in ("/terminos/", "/encargo-de-datos/"):
             r = self.client.get(ruta)
             self.assertEqual(r.status_code, 200)
-            self.assertContains(r, "24 de noviembre de 2026")
+            self.assertContains(r, "16 de diciembre de 2026")
         self.assertContains(self.client.get("/encargo-de-datos/"), "15 bis")
 
 
