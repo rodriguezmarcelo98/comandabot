@@ -40,6 +40,23 @@ function Reloj() {
   return ahora.toLocaleTimeString('es-CL')
 }
 
+/** Botoncito circular con chevron, montado sobre el borde derecho del menú (solo escritorio). */
+function BotonColapsar({ colapsado, onClick }) {
+  const texto = colapsado ? 'Mostrar menú' : 'Ocultar menú'
+  return (
+    <button
+      onClick={onClick}
+      aria-label={texto}
+      title={texto}
+      className="absolute -right-3.5 top-7 z-20 hidden size-7 items-center justify-center rounded-full bg-slate-700 text-slate-200 shadow-md ring-2 ring-slate-100 transition hover:bg-amber-400 hover:text-slate-900 lg:flex"
+    >
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={colapsado ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} />
+      </svg>
+    </button>
+  )
+}
+
 export default function Sidebar({
   usuario,
   localId,
@@ -53,11 +70,73 @@ export default function Sidebar({
   onSalir,
 }) {
   const locales = usuario?.locales ?? []
+  // Solo escritorio: el menú se puede colapsar a una barra angosta (se recuerda la elección)
+  const [colapsado, setColapsado] = useState(() => localStorage.getItem('menuColapsado') === '1')
+  const alternarColapso = () =>
+    setColapsado((c) => {
+      localStorage.setItem('menuColapsado', c ? '0' : '1')
+      return !c
+    })
+  const vistas = (usuario?.es_admin ? [...VISTAS, VISTA_ADMIN] : VISTAS).filter(
+    (v) => v.id !== 'probar' || usuario?.meta?.simulacion, // PROBAR-BOT (temporal): solo si el servidor lo habilita
+  )
 
   return (
-    <aside className="flex shrink-0 flex-col gap-4 bg-slate-900 p-4 text-white lg:h-full lg:w-72 lg:gap-6 lg:p-6">
+    <>
+    {colapsado && (
+      <aside className="relative hidden shrink-0 flex-col items-center gap-3 bg-slate-900 p-3 pt-5 text-white lg:flex lg:h-full lg:w-20">
+        <BotonColapsar colapsado onClick={alternarColapso} />
+        <span className="text-2xl" title="ComandaBot">🧾</span>
+        {vistas.map((v) => (
+          <button
+            key={v.id}
+            onClick={() => onCambiarVista(v.id)}
+            title={v.label}
+            aria-label={v.label}
+            className={`relative rounded-xl px-3 py-3 text-2xl transition ${
+              vista === v.id ? 'bg-white' : 'hover:bg-slate-800'
+            }`}
+          >
+            {v.icono}
+            {v.id === 'activos' && cantidadActivos > 0 && (
+              <span className="absolute -right-1 -top-1 min-w-5 rounded-full bg-amber-400 px-1.5 text-center text-xs font-black text-slate-900">
+                {cantidadActivos}
+              </span>
+            )}
+            {v.id === 'chats' && cantidadAtencion > 0 && (
+              <span className="absolute -right-1 -top-1 min-w-5 animate-pulse rounded-full bg-rose-500 px-1.5 text-center text-xs font-black text-white">
+                {cantidadAtencion}
+              </span>
+            )}
+          </button>
+        ))}
+        <div className="mt-auto flex flex-col items-center gap-3">
+          <button
+            onClick={campana.alternar}
+            className="rounded-xl px-3 py-3 text-2xl hover:bg-slate-800"
+            title={campana.activado ? 'Apagar sonido' : 'Activar sonido'}
+            aria-label={campana.activado ? 'Apagar sonido' : 'Activar sonido'}
+          >
+            {campana.activado ? '🔔' : '🔕'}
+          </button>
+          <button
+            onClick={() => onCambiarVista('config')}
+            className={`rounded-xl px-3 py-3 text-2xl ${vista === 'config' ? 'bg-white' : 'hover:bg-slate-800'}`}
+            title="Configuración (requiere contraseña)"
+            aria-label="Configuración (requiere contraseña)"
+          >
+            ⚙️
+          </button>
+          <button onClick={onSalir} className="rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-slate-800 hover:text-white">
+            Salir
+          </button>
+        </div>
+      </aside>
+    )}
+    <aside className={`relative shrink-0 flex-col gap-4 bg-slate-900 p-4 text-white lg:h-full lg:w-72 lg:gap-6 lg:p-6 ${colapsado ? 'flex lg:hidden' : 'flex'}`}>
       <div className="flex items-center justify-between gap-3 lg:block">
         <div>
+          <BotonColapsar colapsado={false} onClick={alternarColapso} />
           <h1 className="text-2xl font-black tracking-tight">🧾 ComandaBot</h1>
           <div className="mt-1 hidden lg:block">
             <EstadoConexion {...conexion} />
@@ -102,9 +181,7 @@ export default function Sidebar({
       )}
 
       <nav className="grid grid-cols-3 gap-2 lg:grid-cols-1">
-        {(usuario?.es_admin ? [...VISTAS, VISTA_ADMIN] : VISTAS)
-          .filter((v) => v.id !== 'probar' || usuario?.meta?.simulacion) // PROBAR-BOT (temporal): solo si el servidor lo habilita
-          .map((v) => (
+        {vistas.map((v) => (
           <button
             key={v.id}
             onClick={() => onCambiarVista(v.id)}
@@ -173,5 +250,6 @@ export default function Sidebar({
         </div>
       </div>
     </aside>
+    </>
   )
 }
